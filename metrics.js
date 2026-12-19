@@ -66,7 +66,7 @@ function stop(){
  for(const k of ['mgActive','mgSession','mgRef','mgCamp'])try{session.removeItem(k)}catch{}
  document.cookie.split(';').map(v=>v.split('=')[0].trim()).filter(k=>/^(_ga|_clck|_clsk)/.test(k)).forEach(k=>{for(const d of ['',';domain=moolgil.com'])document.cookie=k+'=;max-age=0;path=/'+d})
 }
-const labels={app:'앱 다운로드',contact:'문의하기',search:'지역 검색',region:'지점 선택',saved:'즐겨찾기 목록',star:'즐겨찾기 변경',cal:'물때 달력',cam:'바다 CCTV',map:'낚시 지도',part:'바다갈라짐',warn:'기상특보',level:'조위 관측',refresh:'관측 갱신',share:'공유',today:'오늘',next:'다음 날',prev:'이전 날',pm:'이전 달',nm:'다음 달',gps:'내 주변',close:'창 닫기'}
+const labels={camMode:'CCTV 지도 전환',fishMode:'낚시 지점 전환',national:'전국 지도',homeMap:'선택 지점으로',closeFeed:'영상 닫기',app:'앱 다운로드',contact:'문의하기',search:'지역 검색',region:'지점 선택',saved:'즐겨찾기 목록',star:'즐겨찾기 변경',cal:'물때 달력',cam:'바다 CCTV',map:'낚시 지도',part:'바다갈라짐',warn:'기상특보',level:'조위 관측',refresh:'관측 갱신',share:'공유',today:'오늘',next:'다음 날',prev:'이전 날',pm:'이전 달',nm:'다음 달',gps:'내 주변',close:'창 닫기'}
 document.addEventListener('click',e=>{
  const b=e.target.closest('a,button')
  if(!b)return
@@ -85,6 +85,12 @@ document.addEventListener('click',e=>{
  window.gtag?.('event',event,{button_label:l,station_id:document.body.dataset.loc})
  window.clarity?.('event',event)
 },true)
+document.addEventListener('change',ev=>{
+ if(!active||!ev.target.matches('#jumpCam,.monitor select')||ev.target.value==='')return
+ hit('click','카메라 선택')
+ window.gtag?.('event','mg_camera_select',{station_id:document.body.dataset.loc})
+ window.clarity?.('event','mg_camera_select')
+})
 addEventListener('scroll',()=>{
  if(!active)return
  const pc=Math.min(100,Math.round((scrollY+innerHeight)*100/document.documentElement.scrollHeight))

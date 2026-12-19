@@ -190,7 +190,20 @@ function openBox(id,title,html,wide=false){
  set('#panel',html);if(!modal.open)modal.showModal();$('#panel').scrollTop=0
 }
 function closeModal(){if(modal.open)modal.close()}
-modal.onclose=()=>{clean();clean=()=>{};subPage=''}
+modal.onclose=()=>{
+ if(modal.open)return
+ if(subPage==='atlas'&&location.hash==='#cctv'){
+  if(history.state?.camera===true)history.back()
+  else history.replaceState(history.state,'',location.pathname+location.search)
+ }
+ clean();clean=()=>{};subPage=''
+}
+function cameraLink(){
+ if(location.hash==='#cctv'){
+  if(p&&!modal.open)marineMap(true).catch(()=>toast('CCTV 지도를 열 수 없습니다. 다시 시도하세요.'))
+ }else if(subPage==='atlas')closeModal()
+}
+addEventListener('hashchange',cameraLink)
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientY<modal.getBoundingClientRect().top)closeModal()}
 const locRow=x=>'<a class="location" data-act="region" href="'+nav(x)+'"><span><b>'+E(x.name)+'</b><small>'+E([zone[x.region],x.province,x.city].filter(Boolean).join(' · '))+'</small></span>'+(saved.includes(x.id)?I('star'):'')+I('chevron-right')+'</a>'
 const first=['인천','부산','제주','태안','여수','통영','속초항','대천항','포항','목포항']
@@ -246,58 +259,6 @@ async function calendar(d){
  draw();await fetchMonth(firstDay);if(subPage==='cal'&&monthShown===firstDay)draw()
 }
 function script(url){return new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
-async function mapBox(){
- openBox('map','낚시 포인트 지도','<div class="row"><label><input id="famous" type="checkbox"> 앱 추천 지점만</label><span class="sub" id="mapCount"></span></div><div id="map"></div><p class="caption">점을 눌러 지점 정보와 물때표를 보세요. 지도에서 보이는 지점은 물길 앱에 등록된 위치입니다. 낚시 허용 여부와 출입 제한은 현장에서 확인하세요.</p>',true)
- if(!window.L){const css=document.createElement('link');css.rel='stylesheet';css.href='/leaflet.css';document.head.append(css);await script('/leaflet.js')}
- if(!$('#map'))return
- const map=L.map('map',{preferCanvas:true,minZoom:6,maxZoom:18}).setView([p.lat,p.lng],10)
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map)
- const group=L.layerGroup().addTo(map)
- function pins(){
- group.clearLayers()
- const list=db.filter(x=>!$('#famous').checked||x.f)
- $('#mapCount').textContent='전국 '+list.length.toLocaleString()+'곳'
- for(const x of list){
- const active=x.id===p.id
- const pin=L.circleMarker([x.lat,x.lng],{color:'white',weight:1.8,radius:active?10:x.f?7:5,fillColor:active?'#ff5847':x.f?'#0072f0':'#218c9a',fillOpacity:1}).addTo(group)
- pin.bindPopup('<b>'+E(x.name)+'</b><br>'+E(x.desc||x.province)+'<br><a data-act="region" href="'+nav(x)+'">물때표 보기 →</a>')
- if(active)pin.openPopup()
- }
- }
- $('#famous').onchange=pins;pins();clean=()=>map.remove()
-}
-async function cameras(){
- openBox('cam','실시간 바다 CCTV','<div id="film"></div><div id="camInfo" role="status"></div><div id="cameraList"></div>',true)
- const cams=nearest(await grab('/cameras.json'))
- const fog=cams.findIndex(c=>c.kind==='안개'&&distance(c)<distance(cams[0])+2);if(fog>0)cams.unshift(...cams.splice(fog,1))
- if(!$('#film'))return
- let hls,int,serial=0
- const stop=()=>{serial++;clearInterval(int);hls?.destroy();hls=null;const v=$('#film video');if(v){v.pause();v.removeAttribute('src');v.load()}}
- clean=stop
- set('#cameraList',cams.map((c,i)=>'<button data-cam="'+i+'">'+E(c.name)+'<small>'+(c.snap?'갱신 사진':'실시간')+' · '+distance(c).toFixed(1)+'km</small></button>').join(''))
- async function play(i){
- stop();let current=serial
- const c=cams[i]
- document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('on',+b.dataset.cam===i))
- const state=s=>{if(current===serial)$('#camInfo').textContent=c.name+' · '+s}
- const fail=()=>state('영상 수신이 어렵습니다. 다른 지점을 선택하세요.')
- state('연결 중')
- if(c.snap){
- set('#film','<img alt="'+E(c.name)+'">')
- const shot=()=>{if(document.hidden)return;let pic=new Image();pic.onload=()=>{if(current!==serial)return;$('#film img').src=pic.src;state('해양수산부 연안포털 · 사진 수신 '+clock().slice(11,19))};pic.onerror=fail;pic.src='https://coast.mof.go.kr/serviceGateway.jsp?http://10.176.62.134:9001/tilemapApi.do?url=http://220.95.232.18:8080/img/'+c.snap+'.jpg?'+Date.now()}
- shot();int=setInterval(shot,6000);return
- }
- set('#film','<video controls muted playsinline autoplay></video>')
- const v=$('#film video');v.onplaying=()=>state('국립해양조사원 · '+c.kind+' 관측 실시간 영상');v.onerror=fail
- if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=c.stream;return}
- if(!window.Hls)await script('/hls.js')
- if(current!==serial)return
- if(!Hls.isSupported())return fail()
- hls=new Hls({maxBufferLength:12});hls.loadSource(c.stream);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()})
- }
- $('#cameraList').onclick=e=>{const b=e.target.closest('[data-cam]');if(b)play(+b.dataset.cam)}
- await play(0)
-}
 async function part(d){
  if(!validDate(d)){if($('#partDate'))$('#partDate').value=date;toast('오늘 기준 1년 이내 날짜를 선택하세요.');return}
  openBox('part','바다갈라짐 예보','<div class="row"><input id="partDate" type="date" aria-label="갈라짐 예보 날짜" value="'+d+'"><a class="quiet" href="https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31201000" target="_blank" rel="noopener">국립해양조사원 ↗</a></div><p class="safety">예보 시각은 바람과 파랑에 따라 달라집니다. 현장 통제와 복귀 시각을 먼저 확인하세요.</p><div id="partList">자료 조회 중</div>')
@@ -329,8 +290,10 @@ document.addEventListener('click',async e=>{
  case 'prev':case 'next':case 'today':selectDay(a==='today'?today():add(date,a==='prev'?-1:1),true);break
  case 'cal':calendar(date);break
  case 'pm':case 'nm':{const d=add(monthShown,a==='pm'?-1:32);if(validDate(d))calendar(d);else toast('지원 범위를 벗어났습니다.');break}
- case 'map':await mapBox();break
- case 'cam':await cameras();break
+ case 'map':await marineMap(false);break
+ case 'cam':
+  if(!modal.open&&location.hash!=='#cctv')history.pushState({camera:true},'','#cctv')
+  await marineMap(true);break
  case 'warn':warnings();break
  case 'refresh':await refresh();break
  case 'level':levelBox();break
@@ -343,6 +306,7 @@ catalog.then(list=>{
  db=list;p=db.find(x=>x.id===document.body.dataset.loc)
  set('#near',nearest(db.filter(x=>x!==p)).slice(0,4).map(x=>'<a class="location" data-act="region" href="'+nav(x)+'"><b>'+E(x.name)+'</b><span class="sub">'+distance(x).toFixed(1)+'km</span>'+I('chevron-right')+'</a>').join(''))
  hero();selectDay(date);if(date!==today())fetchMonth(today()).then(hero);refresh(false)
+ if(location.hash==='#cctv')cameraLink()
  new ResizeObserver(()=>graph()).observe($('#plot'))
  setInterval(()=>{if(document.hidden)return;if(viewed!==today()){if(date===viewed)selectDay(today());viewed=today();fetchMonth(viewed).then(hero)}hero();graph()},30000)
  setInterval(()=>{if(!document.hidden)refresh()},300000)

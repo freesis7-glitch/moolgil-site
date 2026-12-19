@@ -92,3 +92,59 @@ nav{gap:10px;height:44px}nav a,nav button{font-size:clamp(13px,3.7vw,16px);font-
 .metrics{min-height:43px}.prose .zoneNav{height:auto;padding:0}
 }
 @media(max-width:365px){.dateline #day{font-size:16px;flex-direction:column;gap:2px}.dateline #day small{font-size:12px}.dateline{gap:0}.hero .photoBy{bottom:70px}.place h1 button{font-size:24px}.prose h1{font-size:25px}}
+
+/* 낚시 지점 · 바다 CCTV 통합 지도 */
+dialog.atlas{width:min(1100px,97vw);max-height:96dvh;border-radius:18px}
+.atlas .dialoghead{padding:15px 20px 9px}
+.atlas #panel{padding:2px 18px 13px;overflow:auto}
+.atlas #map{height:clamp(355px,calc(95dvh - 163px),720px);font-family:P,"Apple SD Gothic Neo",sans-serif;margin-top:10px;border:1px solid #cbdce5;border-radius:12px}
+.mapLoading{display:grid;place-items:center;height:100%;color:#233c56;font-size:15px;padding:16px}
+.mapTools,.mapMove,.modeButtons,#portControls{display:flex;gap:6px;align-items:center;font-size:14px}
+.mapTools{justify-content:space-between;gap:12px}
+.modeButtons{background:#eef3f8;padding:3px;gap:2px;border-radius:10px}
+.mapTools button,.mapTools select{white-space:nowrap;cursor:pointer;min-height:38px;padding:6px 12px;font-weight:650;border-radius:8px;gap:6px}
+.mapTools .i{width:18px;height:18px}
+.modeButtons button{color:#344a62}
+.modeButtons button[aria-pressed=true]{background:#075cca;color:white}
+.mapMove{margin-right:auto}.mapMove button,.mapTools select{background:white;color:#19364c;border:1px solid #c8d6e3}
+.mapMove button:hover,.mapTools select:hover{background:#edf5ff}
+#mapHome{max-width:190px;overflow:hidden;text-overflow:ellipsis;justify-content:start}
+#camControls{max-width:37%;min-width:0}
+.mapTools select{font:550 14px P,"Apple SD Gothic Neo",sans-serif;max-width:100%;min-width:210px;text-overflow:ellipsis}
+#portControls{min-height:38px;gap:16px}#portControls label{cursor:pointer}#portControls input{vertical-align:middle}#mapCount{font-weight:650}
+.mapFoot{display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:1.55;color:#395367;gap:9px;padding-top:9px}
+.mapFoot a{color:#0b559e;white-space:nowrap}
+.dotFilm,.dotPhoto{display:inline-block;width:10px;height:10px;border-radius:50%;background:#0060be;margin-right:5px}.dotPhoto{background:#03764d}
+#map .pinCam button{background:#0060be;border:2px solid white;color:white;font:650 15px P,sans-serif;border-radius:50%;width:34px;height:34px;box-shadow:0 2px 7px #052c524f;position:relative}
+#map .pinCam button:hover,#map .pinCam.watching button{background:#ed5419;box-shadow:0 0 0 5px #e9572b3b,0 3px 9px #562e2559}
+#map .photoCam button{background:#03764d}#map .clusterCam button{background:#133959;box-shadow:0 0 0 4px #0a426239,0 3px 6px #0527424d}
+.pinCam .i{width:17px;height:17px;stroke-width:2.2}
+.pinCam sup{position:absolute;right:-6px;top:-5px;background:white;color:#153a5b;font-size:11px;padding:1px;min-width:16px;border-radius:8px}
+.atlas #map .leaflet-control-attribution{font-size:11px;background:#ffffffee;padding:1px 7px}
+.atlas #map .leaflet-control-attribution a{color:#09507c}
+.atlas .leaflet-tooltip,.atlas .leaflet-popup-content{font-family:P,"Apple SD Gothic Neo",sans-serif}
+.atlas .leaflet-popup-content{font-size:15px}
+.atlas .portPop p{margin:5px 0}.atlas .portPop a{font-size:14px;color:#0758c2;font-weight:650}
+.camFeed .leaflet-popup-content-wrapper{background:#fff;padding:0;border-radius:13px;overflow:hidden;box-shadow:0 5px 26px #001b3640}
+.camFeed .leaflet-popup-content{margin:0;line-height:1.25}
+.camFeed .feedTop{display:flex;align-items:center;gap:7px;padding:4px 4px 4px 10px;color:#0a2942}
+.feedTop span{background:#e7f2ff;font-size:12px;border-radius:5px;padding:4px;color:#0753b4;white-space:nowrap;font-weight:730}
+.feedTop button{width:33px;height:33px;flex-shrink:0;position:relative;z-index:1;margin-left:auto}.feedTop button:hover{background:#edf3fb;border-radius:8px}
+.feedTop select,.feedTop strong{min-width:0;font:700 15px P,"Apple SD Gothic Neo",sans-serif;color:inherit;border:0;background:white;text-overflow:ellipsis}
+#map .monitor #film{width:100%;height:auto;border-radius:0;max-height:none;aspect-ratio:16/9}
+#map .monitor #film img,#map .monitor #film video{width:100%;height:100%;object-fit:contain}
+#map .monitor #camInfo{font-size:13px;font-weight:530;color:#2f4c63;margin:0;padding:8px 11px;line-height:1.3}
+@media(max-width:800px){
+ dialog.atlas{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+ .atlas .dialoghead{padding:8px 13px 4px}.atlas .dialoghead h2{font-size:20px}
+ .atlas #panel{padding:5px 10px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;flex:auto}
+ .mapTools{flex-wrap:wrap;gap:7px 0}.mapTools button{font-size:13px;padding:5px 9px;gap:4px;min-height:36px}
+ .mapMove{margin:0;gap:4px}#mapHome{max-width:100px}.mapTools .i{width:16px;height:16px}
+ #camControls,#portControls,.mapTools select{width:100%;max-width:100%}#portControls{justify-content:space-between}
+ .mapTools select{padding-left:10px;font-size:15px}
+ .atlas #map{height:auto;min-height:355px;flex:auto;margin-top:8px}
+ .mapFoot{font-size:12px;gap:3px;flex-wrap:wrap;padding-top:6px}.mapFoot span span{display:none}
+ .atlas #map .leaflet-control-attribution{font-size:11px}
+}
+@media(max-width:435px){#mapHome{font-size:0;gap:0;width:36px;padding:0;justify-content:center}#mapHome .i{width:19px;height:19px}}
+@media(max-width:355px){.mapTools button{font-size:12px;padding:5px 6px}.mapFoot{font-size:11px}.mapTools .i{width:14px;height:14px}}
