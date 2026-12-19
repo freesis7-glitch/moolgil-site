@@ -2,3 +2,7 @@
 
 [전국 지점별 물때표](https://moolgil.com/places/)
 [바다날씨와 조위](https://moolgil.com/)
+[자료와 사진 출처](https://moolgil.com/sources/)
+[개인정보처리방침](https://moolgil.com/privacy/)
+
+조석 예보 시각은 한국 표준시이며 높이는 cm 단위입니다. 지점별 기준항과 관측 시각을 확인하세요. 해도는 항해용이 아닙니다.

@@ -192,15 +192,15 @@ function openBox(id,title,html,wide=false){
 function closeModal(){if(modal.open)modal.close()}
 modal.onclose=()=>{
  if(modal.open)return
- if(subPage==='atlas'&&location.hash==='#cctv'){
+ if(subPage==='atlas'&&['#cctv','#chart','#fishing'].includes(location.hash)){
   if(history.state?.camera===true)history.back()
   else history.replaceState(history.state,'',location.pathname+location.search)
  }
  clean();clean=()=>{};subPage=''
 }
 function cameraLink(){
- if(location.hash==='#cctv'){
-  if(p&&!modal.open)marineMap(true).catch(()=>toast('CCTV 지도를 열 수 없습니다. 다시 시도하세요.'))
+ if(['#cctv','#chart','#fishing'].includes(location.hash)){
+  if(p&&!modal.open)marineMap(location.hash==='#cctv'?true:location.hash==='#chart'?'chart':false).catch(()=>toast('해도를 열 수 없습니다. 다시 시도하세요.'))
  }else if(subPage==='atlas')closeModal()
 }
 addEventListener('hashchange',cameraLink)
@@ -290,10 +290,9 @@ document.addEventListener('click',async e=>{
  case 'prev':case 'next':case 'today':selectDay(a==='today'?today():add(date,a==='prev'?-1:1),true);break
  case 'cal':calendar(date);break
  case 'pm':case 'nm':{const d=add(monthShown,a==='pm'?-1:32);if(validDate(d))calendar(d);else toast('지원 범위를 벗어났습니다.');break}
- case 'map':await marineMap(false);break
- case 'cam':
-  if(!modal.open&&location.hash!=='#cctv')history.pushState({camera:true},'','#cctv')
-  await marineMap(true);break
+ case 'map':case 'chart':case 'cam':
+  if(!modal.open)history.pushState({camera:true},'',a==='cam'?'#cctv':a==='chart'?'#chart':'#fishing')
+  await marineMap(a==='cam'?true:a==='chart'?'chart':false);break
  case 'warn':warnings();break
  case 'refresh':await refresh();break
  case 'level':levelBox();break
@@ -306,8 +305,8 @@ catalog.then(list=>{
  db=list;p=db.find(x=>x.id===document.body.dataset.loc)
  set('#near',nearest(db.filter(x=>x!==p)).slice(0,4).map(x=>'<a class="location" data-act="region" href="'+nav(x)+'"><b>'+E(x.name)+'</b><span class="sub">'+distance(x).toFixed(1)+'km</span>'+I('chevron-right')+'</a>').join(''))
  hero();selectDay(date);if(date!==today())fetchMonth(today()).then(hero);refresh(false)
- if(location.hash==='#cctv')cameraLink()
+ if(['#cctv','#chart','#fishing'].includes(location.hash))cameraLink()
  new ResizeObserver(()=>graph()).observe($('#plot'))
  setInterval(()=>{if(document.hidden)return;if(viewed!==today()){if(date===viewed)selectDay(today());viewed=today();fetchMonth(viewed).then(hero)}hero();graph()},30000)
  setInterval(()=>{if(!document.hidden)refresh()},300000)
-}).catch(()=>set('#heroData','<button onclick="location.reload()">지점 목록 다시 불러오기</button>'))
+}).catch(()=>set('#heroData','<a class="mini" href="">지점 목록 다시 불러오기</a>'))

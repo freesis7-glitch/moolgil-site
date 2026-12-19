@@ -148,3 +148,45 @@ dialog.atlas{width:min(1100px,97vw);max-height:96dvh;border-radius:18px}
 }
 @media(max-width:435px){#mapHome{font-size:0;gap:0;width:36px;padding:0;justify-content:center}#mapHome .i{width:19px;height:19px}}
 @media(max-width:355px){.mapTools button{font-size:12px;padding:5px 6px}.mapFoot{font-size:11px}.mapTools .i{width:14px;height:14px}}
+
+/* 앱에서 사용하는 필기체 로고. 흰색 투명 원본에 웹 헤더 색상만 적용한다. */
+a.logo{display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:1;min-height:44px}
+.logo img{display:block;width:100px;height:auto;filter:brightness(0) saturate(100%) invert(19%) sepia(62%) saturate(3700%) hue-rotate(201deg) brightness(89%) contrast(97%)}
+.prose a.logo{margin-bottom:16px}
+@media(max-width:1100px){.logo img{width:91px}}
+@media(max-width:670px){.logo img{width:77px}}
+@media(max-width:365px){.logo img{width:70px}}
+.toChart{background:#e9f4ff;color:#004f9f}
+#chartStatus{color:#084b85}
+#chartTools{color:#38506b;font-size:14px}
+.atlas .leaflet-container{background:#d8ecf4}
+.atlas .leaflet-control-scale-line{font-size:11px}
+.mapFoot #legend{display:inline}
+@media(max-width:920px){#chartTools{font-size:12px;max-width:220px}}
+@media(max-width:800px){
+ #chartTools{min-height:34px;line-height:34px;max-width:100%;font-size:13px}
+ #mapHome{font-size:0;gap:0;width:36px;padding:0;justify-content:center}
+ .mapTools button{padding-inline:7px}
+ .mapFoot>span{flex:1}
+}
+@media(max-width:670px){
+ .top nav{gap:6px;padding:0;font-size:14px}
+ .top nav button,.top nav a{font-size:clamp(12px,3.47vw,16px)}
+ .mapTools .modeButtons button{gap:3px}
+ #tide .tools{gap:4px}
+ #tide .tools .mini{padding-inline:8px;gap:4px}
+ #tide .toChart .i{display:none}
+}
+@media(max-width:389px){
+ .top nav{gap:4px}
+ .top nav button,.top nav a{font-size:clamp(11.5px,3.48vw,13.5px)}
+ #tide .mini .i{display:none}
+ #tide .tools .mini{padding-inline:6px}
+ .mapTools .modeButtons .i{display:none}
+ .mapTools .modeButtons button{padding-inline:7px}
+ .mapFoot{flex-wrap:wrap}
+}
+
+.context p{font-size:15px;line-height:1.75;color:#425975;margin:.4em 0}
+.links.context a{display:inline;color:#005dba;font-weight:650}
+@media(max-width:800px){.mapFoot #legend>span{display:none}.mapFoot>span{min-width:193px}}
