@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동검항 물때표 · 만조·간조 시간과 바다날씨 | 물길</title><meta name="description" content="인천광역시 동검항의 월별 물때, 만조·간조, 조위 그래프, 일출·일몰과 바다날씨를 확인하세요. 영종대교 기준항에서 6.7km.">
+<meta name="theme-color" content="#ffffff"><meta name="naver-site-verification" content="fc603bb5ecd979aaef17647a697d5b415578c2f9">
+<link rel="canonical" href="https://moolgil.com/tide/0605/"><meta property="og:title" content="동검항 물때표 · 만조·간조 시간과 바다날씨 | 물길"><meta property="og:description" content="인천광역시 동검항의 월별 물때, 만조·간조, 조위 그래프, 일출·일몰과 바다날씨를 확인하세요. 영종대교 기준항에서 6.7km."><meta property="og:url" content="https://moolgil.com/tide/0605/"><meta property="og:image" content="https://moolgil.com/social.jpg"><meta property="og:type" content="website">
+<link rel="icon" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/ui.css?v=26.12.20.1"><link rel="preload" as="image" href="/sea.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://moolgil.com/tide/0605/","name":"동검항 물때표 · 만조·간조 시간과 바다날씨 | 물길","about":{"@type":"Place","name":"동검항","geo":{"@type":"GeoCoordinates","latitude":37.585441,"longitude":126.526873}}}</script>
+<script defer src="/metrics.js?v=26.12.20.1"></script><script defer src="/icons.js?v=26.12.20.1"></script>
+<script defer src="/lunar.js"></script><script defer src="/sun.js"></script>
+<script defer src="/site.js?v=26.12.20.1"></script>
+</head><body data-loc="bada_0605">
+<header><div class="wrap top">
+<a class="logo" href="/" aria-label="물길 홈"><svg viewBox="0 0 48 42" aria-hidden="true"><path d="M1 23C9 23 12 5 26 5Q40 5 46 19C35 11 30 12 22 20Q10 31 1 23Z" fill="#0874fa"/><path d="M1 28Q11 35 23 25Q35 13 47 24Q38 23 30 33Q13 47 1 28Z" fill="#02b5db"/></svg>물길</a>
+<button id="search" class="search" data-act="search"><i i="search"></i><span>지역, 항구, 섬 검색</span><kbd>/</kbd></button>
+<nav><a href="#tide" class="active">물때표</a><a href="#weather">바다날씨</a><button data-act="part">바다갈라짐</button><button data-act="map">낚시지도</button><button data-act="cam">바다 CCTV</button></nav>
+<button class="icon" data-act="saved" aria-label="즐겨찾기"><i i="star"></i></button>
+<a class="download" data-act="app" href="https://play.google.com/store/apps/details?id=com.mulnale.app" target="_blank" rel="noopener"><i i="smartphone"></i>앱 다운로드</a>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-label="바다 현황">
+ <div class="actions"><button class="glass" data-act="share" aria-label="공유하기"><i i="share-2"></i></button><button class="glass" data-act="cam"><i i="video"></i>주변 CCTV</button></div>
+ <div class="heroTop"><span class="live"></span><span id="now">한국 표준시</span><span class="sep"></span>서해</div>
+ <div class="place"><h1><button data-act="search">동검항<i i="chevron-down"></i></button><span class="sr"> 물때표와 바다날씨</span></h1><button data-act="star" class="icon" id="fav" aria-label="현재 지점 즐겨찾기"><i i="star"></i></button></div>
+ <div class="metrics" id="heroData">기준항 영종대교 · 6.7km</div>
+</section>
+<button class="notice" data-act="warn"><i i="bell-ring"></i><strong>기상특보</strong><span id="brief">기상청 특보와 태풍 정보 확인하기</span><i i="chevron-right"></i></button>
+<div class="board">
+<div class="primary">
+<section class="card" id="tide">
+ <div class="row"><h2><i i="waves"></i>물때표</h2><div class="tools"><button data-act="today" class="mini">오늘</button><button data-act="cal" class="mini"><i i="calendar-days"></i>물때 달력</button></div></div>
+ <div class="dateline"><button class="icon" data-act="prev" aria-label="이전 날짜"><i i="chevron-left"></i></button><button id="day" data-act="cal"></button><button class="icon" data-act="next" aria-label="다음 날짜"><i i="chevron-right"></i></button></div>
+ <div class="daybar" id="days"></div>
+ <div class="events" id="events" aria-live="polite">조석 예보 조회 중</div>
+ <div class="plot" id="plot"></div>
+ <div id="caption" class="caption">국립해양조사원 · 영종대교 기준</div>
+</section>
+<section class="card" id="weather"><div class="row"><h2><i i="cloud-sun"></i>시간별 바다날씨</h2><span class="sub" id="forecastDate"></span></div><div id="forecast" class="scroll">시간별 예보 조회 중</div><p class="caption" id="model"></p></section>
+<section class="card" id="week"><div class="row"><h2><i i="calendar-range"></i>주간 물때표</h2><button class="mini" data-act="cal">월간 보기</button></div><div class="scroll" id="weekList"><table><caption>2026-12 · 영종대교 기준 조석 예보</caption><thead><tr><th>날짜</th><th>만조</th><th>간조</th></tr></thead><tbody><tr><td>2026-12-20</td><td>00:21 (661cm) · 13:23 (712cm)</td><td>06:55 (200cm) · 19:42 (261cm)</td></tr><tr><td>2026-12-21</td><td>01:37 (672cm) · 14:31 (771cm)</td><td>08:04 (151cm) · 20:54 (226cm)</td></tr><tr><td>2026-12-22</td><td>02:45 (699cm) · 15:30 (830cm)</td><td>09:04 (98cm) · 21:56 (185cm)</td></tr><tr><td>2026-12-23</td><td>03:44 (730cm) · 16:26 (876cm)</td><td>10:00 (50cm) · 22:52 (148cm)</td></tr><tr><td>2026-12-24</td><td>04:40 (758cm) · 17:18 (908cm)</td><td>10:54 (13cm) · 23:44 (118cm)</td></tr><tr><td>2026-12-25</td><td>05:32 (781cm) · 18:08 (924cm)</td><td>11:46 (-10cm)</td></tr><tr><td>2026-12-26</td><td>06:22 (796cm) · 18:56 (923cm)</td><td>00:33 (96cm) · 12:35 (-18cm)</td></tr></tbody></table></div></section>
+</div>
+<aside>
+<section class="card" id="current"><div class="row"><h2>지금 바다날씨</h2><button data-act="refresh" class="quiet"><span id="refreshTime"></span><i i="refresh-cw"></i></button></div><div id="weatherNow">주변 관측 자료 조회 중</div></section>
+<section class="card" id="sun"><div class="row"><h2>일출 · 일몰</h2><span class="sub" id="sunDate"></span></div><div id="solar"></div></section>
+<section class="card"><div class="row"><h2>조위 · 부이 관측</h2><button class="quiet" data-act="level">전국 보기<i i="chevron-right"></i></button></div><div id="obs"></div></section>
+<section class="card"><div class="row"><h2>가까운 낚시 지점</h2><button class="quiet" data-act="map"><i i="map"></i>지도 보기</button></div><div id="near"> <a href="/tide/0606/">항산도 물때표</a>  <a href="/tide/0169/">세어도 물때표</a>  <a href="/tide/0170/">황산도 물때표</a>  <a href="/tide/0604/">분오리항 물때표</a></div></section>
+</aside></div>
+<section class="card shortcuts"><button data-act="map"><i i="map-pinned"></i>낚시 포인트 지도</button><button data-act="cam"><i i="video"></i>실시간 바다 CCTV</button><button data-act="part"><i i="footprints"></i>바다갈라짐</button><button data-act="warn"><i i="siren"></i>태풍 · 특보</button></section>
+<section class="links"><h2>전국 물때표</h2> <a href="/tide/0158/">인천 물때표</a> <a href="/tide/0149/">평택 물때표</a> <a href="/tide/0126/">대천항 물때표</a> <a href="/tide/0231/">태안 물때표</a> <a href="/tide/bbb00040-0000-0000-0000-000000000040/">목포항 물때표</a> <a href="/tide/0041/">여수 물때표</a> <a href="/tide/0001/">부산 물때표</a> <a href="/tide/0025/">통영 물때표</a> <a href="/tide/cb80e3f0-bc1f-4cbc-837d-ae9effda2e2d/">거제 지세포 물때표</a> <a href="/tide/0214/">울산 물때표</a> <a href="/tide/bbb00006-0000-0000-0000-000000000006/">속초항 물때표</a> <a href="/tide/0208/">포항 물때표</a> <a href="/tide/0067/">제주 물때표</a> <a href="/tide/0072/">서귀포 물때표</a> <a href="/places/">전국 1,607곳 보기 →</a></section>
+</main>
+<footer><div class="wrap"><strong>물길</strong><p>국립해양조사원 · 기상청 · 국립수산과학원 · 물길 앱<br>시간은 한국 표준시(KST)입니다. 예측값은 기상에 따라 실제와 다를 수 있습니다. 출항과 갯벌 활동 전 현장 통제와 공식 발표를 확인하세요.</p><div class="tools"><a href="/privacy/">개인정보처리방침</a><button data-act="consent">방문 분석 설정</button><a data-act="contact" href="mailto:freesis7@gmail.com">문의하기</a></div></div></footer>
+<dialog id="modal"><div class="row dialoghead"><h2 id="dialogTitle"></h2><button class="icon" data-act="close" aria-label="닫기"><i i="x"></i></button></div><div id="panel"></div></dialog>
+<div id="msg" role="status" hidden></div>
+<div id="privacy" hidden><span>방문 경로와 클릭·스크롤을 분석하고 이용 화면을 재생해 서비스를 개선합니다. <a href="/privacy/">자세히</a></span><div class="tools"><button data-consent="no">거절</button><button data-consent="yes">동의</button></div></div>
+</body></html>
