@@ -162,7 +162,7 @@ function weather(){
  set('#forecast',hours.length?'<table><tbody>'+tr('시간',r=>r[0].slice(11,13)+'시')+tr('날씨',r=>{const [i,t]=wx(r[8],+r[0].slice(11,13)<7||+r[0].slice(11,13)>17);return '<span title="'+t+'">'+I(i)+'</span>'})+tr('기온',r=>val(r[1],'°'))+tr('강수',r=>val(r[4],'%'))+tr('풍속',r=>val(r[2],'m/s'))+tr('풍향',r=>E(r[3])||'—')+tr('파고',r=>val(r[5],'m',2))+tr('주기',r=>val(r[6],'초'))+tr('수온',r=>val(r[7],'°'))+'</tbody></table>':'<p class="empty">'+(forecast.length?'선택일은 현재 예보 제공 범위 밖입니다.':'예보 자료를 기다리고 있습니다.')+'</p>')
  $('#model').textContent=hours.length?'제공 자료 · '+[...new Set(hours.map(r=>r[10]==='open_meteo'?'Open-Meteo':r[10]==='kma_short'?'기상청 단기예보':r[10]==='kma_mid'?'기상청 중기예보':'해상 예보'))].join(' / ')+' · 좌우로 넘겨 보세요.':''
  const line=(n,v,t)=>'<div class="measure"><div>'+E(n)+'<strong>'+v+'</strong></div><span>'+E(t)+'</span></div>'
- set('#obs',(st&&distance(st)<90?line(st.name+' 조위',val(st.cm,'cm'),tm(st.tm)+' 관측 · '+distance(st).toFixed(1)+'km'+(late(st.tm)?' · 갱신 지연':'')):'')+(b?line(b.name+' 부이 파고',val(b.wave,'m',2),tm(b.tm)+' 관측 · '+b.dist_km+'km'+(recent(b.tm)?'':' · 지난 관측')):'')+(temp?line(temp.station_name+' 표층수온',val(temp.surface_temp_c,'°C'),tm(temp.updated_at)+' 관측 · '+temp.distance_km+'km'+(recent(temp.updated_at)?'':' · 지난 관측')):'')||'<p class="empty">근처 관측값이 없습니다.</p>')
+ set('#obs',(st&&distance(st)<90?line(st.name+' 조위',val(st.cm,'cm'),tm(st.tm)+' 관측 · '+distance(st).toFixed(1)+'km'+(late(st.tm)?' · 갱신 지연':'')):'')+(b?line(b.name+' 부이 파고',val(b.wave,'m',2),tm(b.tm)+' 관측 · '+b.dist_km+'km'+(recent(b.tm)?'':' · 지난 관측')):'')+(temp?line(temp.station_name+' 표층수온',val(temp.surface_temp_c,'°C'),E(String(temp.updated_at||'').slice(0,16))+' 관측 · '+temp.distance_km+'km'+(recent(temp.updated_at)?'':' · 지난 관측')):'')||'<p class="empty">근처 관측값이 없습니다.</p>')
 }
 async function refresh(fresh=true){
  $('#refreshTime').textContent='조회 중'
@@ -288,7 +288,7 @@ async function cameras(){
  shot();int=setInterval(shot,6000);return
  }
  set('#film','<video controls muted playsinline autoplay></video>')
- const v=$('#film video');v.onplaying=()=>state('국립해양조사원 · 실시간 영상');v.onerror=fail
+ const v=$('#film video');v.onplaying=()=>state('국립해양조사원 · '+c.kind+' 관측 실시간 영상');v.onerror=fail
  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=c.stream;return}
  if(!window.Hls)await script('/hls.js')
  if(current!==serial)return
