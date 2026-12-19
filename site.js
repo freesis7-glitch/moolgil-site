@@ -17,6 +17,7 @@ const cal=new KoreanLunarCalendar(),phase=d=>{
  return {name:w&&a===14?'무시':(w?a===13:a===14)?'조금':a+1+'물',lunar:'음력 '+l.month+'.'+l.day}
 }
 const modal=$('#modal'),catalog=fetch('/places.json').then(r=>r.json())
+coastReady().catch(()=>{}) // Retry on demand if the background request failed.
 let db,p,date=today(),viewed=today(),saved=storage.get('mgFav',[]),days={},lines={},loading=new Map(),cache={},forecast=[],obs={},levels=[],warn,subPage='',generation=0,monthShown,clean=()=>{},hover=null,timer
 const wanted=new URLSearchParams(location.search).get('date')
 const validDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d))&&add(d,0)===d&&Math.abs(Date.parse(d)-Date.parse(today()))<365*86400000
@@ -291,6 +292,10 @@ document.addEventListener('click',async e=>{
  case 'cal':calendar(date);break
  case 'pm':case 'nm':{const d=add(monthShown,a==='pm'?-1:32);if(validDate(d))calendar(d);else toast('지원 범위를 벗어났습니다.');break}
  case 'map':case 'chart':case 'cam':
+  if(b.tagName==='A'){
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+  }
   if(!modal.open)history.pushState({camera:true},'',a==='cam'?'#cctv':a==='chart'?'#chart':'#fishing')
   await marineMap(a==='cam'?true:a==='chart'?'chart':false);break
  case 'warn':warnings();break

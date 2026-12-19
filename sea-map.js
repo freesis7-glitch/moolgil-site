@@ -6,7 +6,9 @@ function coastReady(){
  css.rel='stylesheet';css.href='/leaflet.css'
  const style=new Promise((ok,no)=>{css.onload=ok;css.onerror=no})
  document.head.append(css)
- coastLibrary=Promise.all([style,script('/leaflet.js'),script('/proj4.js'),script('/chart-korea.js?v=2')]).catch(e=>{coastLibrary=null;css.remove();throw e})
+ coastLibrary=Promise.all([style,typeof L==='undefined'?script('/leaflet.js'):null,typeof proj4==='undefined'?script('/proj4.js'):null,
+  typeof mountChart==='undefined'?script(document.querySelector('script[data-center]').src):null
+ ]).catch(e=>{coastLibrary=null;css.remove();throw e})
  }
  return coastLibrary
 }
@@ -43,24 +45,21 @@ async function marineMap(requested){
   if(video){video.onplaying=video.onerror=null;video.pause();video.removeAttribute('src');video.load();video=null}
  }
  clean=()=>{alive=false;stop();resize?.disconnect();map?.remove()}
- let cams
+ const cameraList=grab('/cameras.json').catch(()=>[])
+ let cams=[],photos=0,camerasPending=true
  try{
-  const results=await Promise.all([coastReady(),grab('/cameras.json').catch(()=>[])])
+  await coastReady()
   if(!alive||!modal.open||host!==$('#map'))return
-  cams=nearest(results[1])
  }catch{
   if(alive)host.innerHTML='<div class="mapLoading">지도를 불러오지 못했습니다. 연결을 확인하고 다시 열어 주세요.</div>'
   return
  }
  host.replaceChildren()
  const latlng=x=>[x.lat,x.lng],pointKey=x=>x.lat+','+x.lng
- const photos=cams.filter(c=>c.snap).length
  const groups=new Map()
- cams.forEach((c,i)=>{const k=pointKey(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)})
  const siteName=i=>cams[i].name
  const list=$('#jumpCam')
- list.innerHTML='<option value="">가까운 순 · CCTV '+cams.length+'대</option>'+cams.map((x,i)=>'<option value="'+i+'">'+E(x.name)+' · '+(x.snap?'사진':'영상')+' · '+distance(x).toFixed(1)+'km</option>').join('')
- list.disabled=!cams.length
+ list.disabled=true
  map=L.map(host,{crs:koreanGrid(),maxBounds:[[30.5,121],[41,134.5]],maxBoundsViscosity:1,preferCanvas:true,minZoom:5,maxZoom:19,zoomControl:false,closePopupOnClick:false,fadeAnimation:false}).setView(latlng(p),mode==='chart'?13:11)
  mountChart(map)
  map.attributionControl.setPrefix(false)
@@ -114,6 +113,10 @@ async function marineMap(requested){
   $('#chartTools').hidden=mode!=='chart'
   $('#showCams').setAttribute('aria-pressed',String(c));$('#showPorts').setAttribute('aria-pressed',String(mode==='fishing'))
   $('#camControls').hidden=!c;$('#portControls').hidden=mode!=='fishing'
+  if(c&&!cams.length){
+   $('#legend').textContent=camerasPending?'카메라 위치를 불러오는 중입니다.':'카메라 정보를 받지 못했습니다. 지도를 다시 열어 주세요.'
+   return
+  }
   $('#legend').innerHTML=mode==='chart'?'항해용으로 사용할 수 없습니다.':c?'<b class="dotFilm"></b>실시간 영상 '+(cams.length-photos)+'대　<b class="dotPhoto"></b>갱신 사진 '+photos+'대　<span>숫자를 누르면 확대됩니다.</span>':'주황은 선택 지점 · 카메라를 누르면 영상이 열립니다. 낚시 허용 여부와 출입 제한은 현장에서 확인하세요.'
  }
  function changeMode(newMode){
@@ -202,11 +205,7 @@ async function marineMap(requested){
  })
  map.on('zoomend',drawCams)
  controls();ports();drawCams()
- if(fromCamera&&cams.length){
-  const best=cams.findIndex(x=>x.kind==='안개'&&distance(x)<distance(cams[0])+2)
-  showCamera(best<0?0:best)
- }else if(fromCamera)$('#legend').textContent='카메라 정보를 받지 못했습니다. 지도를 다시 열어 주세요.'
- else if(mode==='fishing')here.openPopup()
+ if(mode==='fishing')here.openPopup()
  let w=host.clientWidth,h=host.clientHeight
  resize=new ResizeObserver(()=>{
   if(!alive||!host.clientWidth||w===host.clientWidth&&h===host.clientHeight)return
@@ -214,4 +213,18 @@ async function marineMap(requested){
   if(active>=0)showCamera(active)
  })
  resize.observe(host)
+ // The chart and its controls must work even while camera metadata is missing.
+ const cameras=await cameraList
+ if(!alive||!modal.open||host!==$('#map'))return
+ camerasPending=false
+ cams=Array.isArray(cameras)?nearest(cameras):[]
+ photos=cams.filter(c=>c.snap).length
+ cams.forEach((c,i)=>{const k=pointKey(c);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)})
+ list.innerHTML='<option value="">가까운 순 · CCTV '+cams.length+'대</option>'+cams.map((x,i)=>'<option value="'+i+'">'+E(x.name)+' · '+(x.snap?'사진':'영상')+' · '+distance(x).toFixed(1)+'km</option>').join('')
+ list.disabled=!cams.length
+ controls();drawCams()
+ if(fromCamera&&mode==='camera'&&cams.length){
+  const best=cams.findIndex(x=>x.kind==='안개'&&distance(x)<distance(cams[0])+2)
+  showCamera(best<0?0:best)
+ }
 }
