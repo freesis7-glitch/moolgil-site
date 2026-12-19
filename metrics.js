@@ -1,5 +1,9 @@
 (()=>{
-const box=document.getElementById('privacy')
+const box=document.getElementById('analyticsChoice')
+function showChoice(on){
+ document.getElementById('analyticsState').textContent=on?'허용 중':'꺼짐'
+ for(const b of box.querySelectorAll('[data-consent]'))b.setAttribute('aria-pressed',String((b.dataset.consent==='yes')===on))
+}
 let active=false,mark=0,total=0,max=0,id,ref,camp='',vp
 const real=/^(www\.)?moolgil\.com$/.test(location.hostname)
 const ga='G-VZPWL6JVM2',pid='zvkd06kmui',ep='https://moolgil-admin.pages.dev/api/hit'
@@ -66,10 +70,9 @@ const labels={app:'앱 다운로드',contact:'문의하기',search:'지역 검�
 document.addEventListener('click',e=>{
  const b=e.target.closest('a,button')
  if(!b)return
- if(b.dataset.act==='consent'){box.hidden=false;return}
  if(b.dataset.consent){
  const accept=b.dataset.consent==='yes'
- put(local,'mgAnalytics2',accept?'yes':'no');box.hidden=true
+ put(local,'mgAnalytics2',accept?'yes':'no');showChoice(accept);box.open=false
  if(accept)start();else if(active){stop();location.reload()}
  return
  }
@@ -93,6 +96,6 @@ document.addEventListener('visibilitychange',()=>{if(active){if(document.hidden)
 addEventListener('pagehide',()=>{if(!document.hidden)hit('leave')})
 addEventListener('storage',e=>{if(e.key==='mgAnalytics2'&&e.newValue==='no'&&active){stop();location.reload()}})
 const pref=get(local,'mgAnalytics2')
+showChoice(pref==='yes')
 if(pref==='yes')start()
-else if(pref!=='no')box.hidden=false
 })()
