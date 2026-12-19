@@ -291,9 +291,15 @@ a.logo{display:inline-flex;flex:none;align-items:center;justify-content:center;l
 .stationCard,.stationChoices{padding:14px;color:#132a42;max-height:min(50dvh,302px);overflow:auto;overscroll-behavior:contain}
 .stationCard h3{font-size:20px;letter-spacing:-.03em;line-height:1.2;margin:0 20px 2px 0}
 .stationCard small,.pickDay span{font-size:12px;color:#4e657a}
-.pickDay{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;font-size:14px}
-.pickTides{display:flex;gap:3px;justify-content:space-evenly;align-items:center;background:#f0f5fa;border-radius:9px;min-height:77px;font-size:13px;font-weight:640}
-.pickTides span{display:grid;text-align:center}
+.pickDay{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 5px;margin:12px 0 6px;font-size:14px}
+.pickStrip{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:stretch;background:#f0f5fa;border-radius:10px}
+.pickStrip button{color:#075cca;background:#e2eeff;border-radius:9px 0 0 9px}
+.pickStrip button:last-child{border-radius:0 9px 9px 0}
+.pickStrip button .i{width:22px;height:22px;stroke-width:2.6}
+.pickStrip button:is(:hover,:focus-visible):enabled{background:#075cca;color:white}
+.pickStrip button:disabled{color:#91a3b5;background:transparent;cursor:default}
+.pickTides{display:flex;justify-content:space-evenly;align-items:center;min-height:77px;font-size:13px;font-weight:640;text-align:center}
+.pickTides span{display:grid;flex:1;white-space:nowrap}
 .pickTides b{font-size:18px;letter-spacing:-.035em;color:#102942}
 .pickTides small{font-weight:550}
 .upTide{color:#c73935}.downTide{color:#0062bd}
@@ -327,12 +333,16 @@ a.logo{display:inline-flex;flex:none;align-items:center;justify-content:center;l
  .mapTools .modeButtons button{padding-inline:5px}
 }
 @media(max-width:510px){
+ .pickStrip{grid-template-columns:33px minmax(0,1fr) 33px}
  .atlas .mapTools{column-gap:4px}
  .atlas .mapTools .modeButtons button{font-size:13px;gap:0;padding:4px 2px}
  .atlas .mapMove button{padding-inline:7px}
  .atlas .mapMove{gap:3px}
 }
 @media(max-width:383px){
+ .pickStrip{grid-template-columns:29px minmax(0,1fr) 29px}
+ .pickStrip button .i{width:19px;height:19px}
+ .pickDay{font-size:13px}
  .atlas .mapTools .modeButtons button,.atlas .mapMove button:not(#mapHome){font-size:12px;letter-spacing:-.045em}
  .atlas .modeButtons{gap:0;padding:2px}
  .atlas .mapMove button{padding-inline:4px}
@@ -342,5 +352,6 @@ a.logo{display:inline-flex;flex:none;align-items:center;justify-content:center;l
  .pickWeather{font-size:11px}
  .stationCard small{font-size:11px}
 }
+@media(max-width:345px){.pickTides b{font-size:15px}.pickTides{font-size:12px}.pickDay span{font-size:11px}}
 @media(max-width:965px) and (min-width:841px){.chartPeek .peekTitle>span{font-size:13px;gap:0}.chartPeek .peekTitle>span .i{display:none}.chartPeek .peekTitle b{max-width:calc(100% - 84px)}}
 

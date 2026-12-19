@@ -95,34 +95,57 @@ function stationPicker(map){
   panel.removeEventListener('focusin',dismiss)
  })
  function popup(at,node){
-  const width=Math.min(312,map.getSize().x-58)
+  const width=Math.min(node.className==='stationCard'?388:312,map.getSize().x-36)
   L.popup({className:'stationPop',minWidth:width,maxWidth:width,offset:[0,-10],autoPanPadding:[10,15]})
     .setLatLng(at).setContent(node).openOn(map)
  }
+ // Keep the selected day when comparing stations in this map, without changing the page behind it.
+ let selectedDay=date
  function openSite(s){
   closeResults();pinned=false
-  const wrap=document.createElement('div'),day=date
+  const wrap=document.createElement('div')
   wrap.className='stationCard'
-  const now=day===today()
   wrap.innerHTML='<h3>'+E(s.name)+'</h3><small>'+E(stationArea(s))+'</small>'+
-   '<div class="pickDay"><b>'+(now?'오늘 · ':'')+E(dateLabel(day))+'　'+phase(day,s).name+'</b><span>'+E(s.station)+' 기준</span></div>'+
-   '<div class="pickTides" aria-live="polite">물때 조회 중</div><div class="pickWeather">바다날씨 조회 중</div>'+
-   '<div class="pickActions"><a data-act="region" href="'+nav(s,day)+'">물때표 보기</a><a data-act="region" href="'+nav(s,day)+'#current">수온 · 날씨</a></div>'
-  popup(ll(s),wrap)
+   '<div class="pickDay"><b aria-live="polite"></b><span>'+E(s.station)+' 기준</span></div>'+
+   '<div class="pickStrip">'+
+   '<button type="button" data-act="stationPrev" aria-label="이전 날 물때" title="이전 날 물때">'+I('chevron-left')+'</button>'+
+   '<div class="pickTides" aria-live="polite"></div>'+
+   '<button type="button" data-act="stationNext" aria-label="다음 날 물때" title="다음 날 물때">'+I('chevron-right')+'</button></div>'+
+   '<div class="pickWeather"></div>'+
+   '<div class="pickActions"><a data-act="region">물때표 보기</a><a data-act="region">수온 · 날씨</a></div>'
+  const prev=wrap.querySelector('[data-act="stationPrev"]'),next=wrap.querySelector('[data-act="stationNext"]')
   const times=wrap.querySelector('.pickTides'),weather=wrap.querySelector('.pickWeather')
-  api('month',day,false,s).then(data=>{
-   const rows=data.code===s.code&&data.entries?.[day]
-   if(!rows?.length)throw Error('no tide')
-   times.innerHTML=rows.map(([t,h,hi])=>'<span class="'+(hi?'upTide':'downTide')+'">'+(hi?'만조':'간조')+'<b>'+E(t)+'</b><small>'+E(h)+' cm</small></span>').join('')
-  }).catch(()=>{times.textContent='이 날짜의 조석 예보가 없습니다.'})
-  api('forecast',day,false,s).then(rows=>{
-   const at=now?clock().slice(0,13):day+'T12'
-   const row=rows.find(x=>x[0].slice(0,13)===at)
-   if(!row)throw Error('no forecast')
-   const details=[[7,'수온','℃'],[1,'기온','℃'],[2,'풍속','m/s']].filter(([i])=>Number.isFinite(row[i])).map(([i,l,u])=>l+' '+Number(row[i].toFixed(1))+u)
-   if(!details.length)throw Error('no data')
-   weather.textContent=at.slice(-2)+'시 예보 · '+details.join('　')
-  }).catch(()=>{weather.textContent='시간별 바다날씨 예보 미수신'})
+  const [tideLink,weatherLink]=wrap.querySelectorAll('.pickActions a')
+  let revision=0
+  function showDay(day){
+   const turn=++revision,baseDay=today(),now=day===baseDay
+   selectedDay=day
+   const prefix=now?'오늘 · ':day===add(baseDay,1)?'내일 · ':day===add(baseDay,-1)?'어제 · ':''
+   wrap.querySelector('.pickDay b').textContent=prefix+dateLabel(day)+'　'+phase(day,s).name
+   prev.disabled=!validDate(add(day,-1));next.disabled=!validDate(add(day,1))
+   tideLink.href=nav(s,day)
+   weatherLink.href=nav(s,day)+(now?'#current':'#weather')
+   times.textContent='물때 조회 중';weather.textContent='바다날씨 조회 중'
+   api('month',day,false,s).then(data=>{
+    if(turn!==revision)return
+    const rows=data.code===s.code&&data.entries?.[day]
+    if(!rows?.length)throw Error('no tide')
+    times.innerHTML=rows.map(([t,h,hi])=>'<span class="'+(hi?'upTide':'downTide')+'">'+(hi?'만조':'간조')+'<b>'+E(t)+'</b><small>'+E(h)+' cm</small></span>').join('')
+   }).catch(()=>{if(turn===revision)times.textContent='이 날짜의 조석 예보가 없습니다.'})
+   api('forecast',day,false,s).then(rows=>{
+    if(turn!==revision)return
+    const at=now?clock().slice(0,13):day+'T12'
+    const row=rows.find(x=>x[0].slice(0,13)===at)
+    if(!row)throw Error('no forecast')
+    const details=[[7,'수온','℃'],[1,'기온','℃'],[2,'풍속','m/s']].filter(([i])=>Number.isFinite(row[i])).map(([i,l,u])=>l+' '+Number(row[i].toFixed(1))+u)
+    if(!details.length)throw Error('no data')
+    weather.textContent=at.slice(-2)+'시 예보 · '+details.join('　')
+   }).catch(()=>{if(turn===revision)weather.textContent='시간별 바다날씨 예보 미수신'})
+  }
+  prev.onclick=()=>showDay(add(selectedDay,-1))
+  next.onclick=()=>showDay(add(selectedDay,1))
+  showDay(selectedDay)
+  popup(ll(s),wrap)
  }
  function expand(g){
   const items=g.items,s=items[0],z=map.getZoom()
