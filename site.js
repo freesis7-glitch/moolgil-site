@@ -37,7 +37,7 @@ function api(k,d=today(),fresh=false){
  if(!fresh&&cache[key]&&Date.now()-cache[key].at<({month:43200,line:43200,forecast:900,part:21600}[k]||180)*1000)return Promise.resolve(cache[key].value)
  const call=async()=>{
  let r
- if(k==='month'){
+ if(k==='month'&&document.body.dataset.months?.split(',').includes(d.slice(0,7))){
  try{r=await grab('/tables/'+d.slice(0,7)+'/'+p.code+'.json')}catch{}
  }
  if(!r||!r.value)r=await grab(base+'/api/sea?k='+k+'&id='+p.id+'&d='+d)
@@ -47,7 +47,7 @@ function api(k,d=today(),fresh=false){
  const req=call().finally(()=>loading.delete(key));loading.set(key,req);return req
 }
 async function fetchMonth(d){
- if(days[d])return
+ if(cache["month"+d.slice(0,7)])return
  try{let r=await api('month',d);if(r.code===p.code)Object.assign(days,r.entries)}catch{}
 }
 function points(d){
@@ -143,6 +143,7 @@ function wx(c,night){
  if(!c)return ['thermometer','기온']
  return night?['moon-star','맑음']:['sun','맑음']
 }
+const late=s=>{let t=Date.parse(String(s).replace(' ','T')+'+09:00');return !Number.isFinite(t)||Date.now()-t>1200000}
 const tm=s=>String(s||'').replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1-$2-$3 $4:$5').slice(5,16)
 function weather(){
  const hr=clock().slice(0,13),cur=forecast.find(r=>r[0].startsWith(hr)),a=obs.aws?.[0],b=obs.wave||obs.buoy,temp=obs.temp,st=nearest(levels)[0]
@@ -161,7 +162,7 @@ function weather(){
  set('#forecast',hours.length?'<table><tbody>'+tr('시간',r=>r[0].slice(11,13)+'시')+tr('날씨',r=>{const [i,t]=wx(r[8],+r[0].slice(11,13)<7||+r[0].slice(11,13)>17);return '<span title="'+t+'">'+I(i)+'</span>'})+tr('기온',r=>val(r[1],'°'))+tr('강수',r=>val(r[4],'%'))+tr('풍속',r=>val(r[2],'m/s'))+tr('풍향',r=>E(r[3])||'—')+tr('파고',r=>val(r[5],'m',2))+tr('주기',r=>val(r[6],'초'))+tr('수온',r=>val(r[7],'°'))+'</tbody></table>':'<p class="empty">'+(forecast.length?'선택일은 현재 예보 제공 범위 밖입니다.':'예보 자료를 기다리고 있습니다.')+'</p>')
  $('#model').textContent=hours.length?'물길 앱 예보 · '+[...new Set(hours.map(r=>r[10]==='open_meteo'?'Open-Meteo':r[10]==='kma_short'?'기상청 단기예보':r[10]==='kma_mid'?'기상청 중기예보':'해상 예보'))].join(' / ')+' · 오른쪽으로 넘겨 보세요.':''
  const line=(n,v,t)=>'<div class="measure"><div>'+E(n)+'<strong>'+v+'</strong></div><span>'+E(t)+'</span></div>'
- set('#obs',(st&&distance(st)<90?line(st.name+' 조위',val(st.cm,'cm'),tm(st.tm)+' 관측 · '+distance(st).toFixed(1)+'km'+(!recent(st.tm)?' · 지난 관측':'')):'')+(b?line(b.name+' 부이 파고',val(b.wave,'m',2),tm(b.tm)+' 관측 · '+b.dist_km+'km'):'')+(temp?line(temp.station_name+' 표층수온',val(temp.surface_temp_c,'°C'),tm(temp.updated_at)+' 관측 · '+temp.distance_km+'km'):'')||'<p class="empty">근처 관측값이 없습니다.</p>')
+ set('#obs',(st&&distance(st)<90?line(st.name+' 조위',val(st.cm,'cm'),tm(st.tm)+' 관측 · '+distance(st).toFixed(1)+'km'+(late(st.tm)?' · 갱신 지연':'')):'')+(b?line(b.name+' 부이 파고',val(b.wave,'m',2),tm(b.tm)+' 관측 · '+b.dist_km+'km'+(recent(b.tm)?'':' · 지난 관측')):'')+(temp?line(temp.station_name+' 표층수온',val(temp.surface_temp_c,'°C'),tm(temp.updated_at)+' 관측 · '+temp.distance_km+'km'+(recent(temp.updated_at)?'':' · 지난 관측')):'')||'<p class="empty">근처 관측값이 없습니다.</p>')
 }
 async function refresh(fresh=true){
  $('#refreshTime').textContent='조회 중'
@@ -298,7 +299,7 @@ async function cameras(){
  await play(0)
 }
 async function part(d){
- if(!validDate(d))return
+ if(!validDate(d)){if($('#partDate'))$('#partDate').value=date;toast('오늘 기준 1년 이내 날짜를 선택하세요.');return}
  openBox('part','바다갈라짐 예보','<div class="row"><input id="partDate" type="date" aria-label="갈라짐 예보 날짜" value="'+d+'"><a class="quiet" href="https://www.khoa.go.kr/kcom/cnt/selectContentsPage.do?cntId=31201000" target="_blank" rel="noopener">국립해양조사원 ↗</a></div><p class="safety">예보 시각은 바람과 파랑에 따라 달라집니다. 현장 통제와 복귀 시각을 먼저 확인하세요.</p><div id="partList">자료 조회 중</div>')
  $('#partDate').onchange=e=>part(e.target.value)
  const list=await api('part',d).catch(()=>[])
@@ -309,7 +310,7 @@ function warnings(){
  openBox('warn','기상특보 · 태풍','<div class="tools"><a class="mini" href="https://www.weather.go.kr/w/weather/warning/status.do" target="_blank" rel="noopener">특보 원문 ↗</a><a class="mini" href="https://www.weather.go.kr/w/typhoon/ko/weather/typhoon_02.jsp" target="_blank" rel="noopener">태풍 경로 · 통보문 ↗</a></div><p class="safety">'+(warn?.ty!=null&&warn?.td!=null?'기상청 발표 목록 · 태풍 '+warn.ty+'건 / 열대저압부 '+warn.td+'건':'태풍 현황은 기상청 통보문을 확인하세요.')+'</p><p class="sub">'+E(warn?.at||'')+' 발표 기준 · 전국</p>'+(warn?.items?.map(s=>'<article><h3>'+E(s.split(':')[0])+'</h3>'+E(s.split(':').slice(1).join(':')||s)+'</article>').join('')||'특보 수신 정보가 부족합니다. 기상청 원문을 확인하세요.'))
 }
 function levelBox(){
- openBox('level','전국 조위 관측','<a class="quiet" target="_blank" rel="noopener" href="https://www.khoa.go.kr/hightide/">국립해양조사원 실시간 고조정보 ↗</a><p>관측소별 마지막 수신값 · 가까운 순</p>'+(nearest(levels).map(x=>'<div class="pass"><b>'+E(x.name)+'</b><span>'+E(tm(x.tm))+' · '+E(x.cm)+' cm</span></div>').join('')||'조회된 관측값이 없습니다.'))
+ openBox('level','전국 조위 관측','<a class="quiet" target="_blank" rel="noopener" href="https://www.khoa.go.kr/hightide/">국립해양조사원 실시간 고조정보 ↗</a><p>관측소별 마지막 수신값 · 가까운 순</p>'+(nearest(levels).map(x=>'<div class="pass"><b>'+E(x.name)+'</b><span>'+E(tm(x.tm))+' · '+E(x.cm)+' cm'+(late(x.tm)?' · 갱신 지연':'')+'</span></div>').join('')||'조회된 관측값이 없습니다.'))
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a')

@@ -3,6 +3,8 @@ const box=document.getElementById('privacy')
 let active=false,mark=0,total=0,max=0,id,ref,camp='',vp
 const real=/^(www\.)?moolgil\.com$/.test(location.hostname)
 const ga='G-VZPWL6JVM2',pid='zvkd06kmui',ep='https://moolgil-admin.pages.dev/api/hit'
+function store(name){try{return window[name]}catch{return null}}
+const local=store('localStorage'),session=store('sessionStorage')
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}}
 const put=(s,k,v)=>{try{s.setItem(k,v)}catch{}}
 const url=new URL(location.href)
@@ -16,7 +18,7 @@ function elapsed(){
 function hit(k,l='',t=''){
  if(!active)return
  const payload={v:2,k,p:location.pathname,l,t,r:ref,u:camp,sid:id,visit:vp,sec:elapsed(),pct:max}
- put(sessionStorage,'mgActive',Date.now())
+ put(session,'mgActive',Date.now())
  if(!real)return
  const body=JSON.stringify(payload)
  if(!navigator.sendBeacon?.(ep,body))fetch(ep,{body,keepalive:true,method:'POST',mode:'no-cors'}).catch(()=>{})
@@ -25,20 +27,20 @@ function start(){
  if(active)return
  active=true;mark=document.hidden?0:performance.now()
  const random=()=>crypto.randomUUID().replaceAll('-','').slice(0,18)
- const resume=Date.now()-Number(get(sessionStorage,'mgActive'))<1800000
- id=resume&&get(sessionStorage,'mgSession')||random();vp=random()
- put(sessionStorage,'mgSession',id)
+ const resume=Date.now()-Number(get(session,'mgActive'))<1800000
+ id=resume&&get(session,'mgSession')||random();vp=random()
+ put(session,'mgSession',id)
  try{ref=new URL(document.referrer).hostname}catch{ref=''}
  const internal=['moolgil.com','www.moolgil.com'].includes(ref)
- if(internal&&resume)ref=get(sessionStorage,'mgRef')||''
+ if(internal&&resume)ref=get(session,'mgRef')||''
  if(internal&&!resume)ref=''
  const tags=new URLSearchParams()
  for(let key of ['utm_source','utm_medium','utm_campaign']){
  const value=url.searchParams.get(key)
  if(value&&/^[A-Za-z0-9_-]{1,48}$/.test(value)&&!/\d{8}/.test(value))tags.set(key,value)
  }
- camp=tags.toString()||(internal&&resume?get(sessionStorage,'mgCamp')||'':'')
- put(sessionStorage,'mgRef',ref);put(sessionStorage,'mgCamp',camp)
+ camp=tags.toString()||(internal&&resume?get(session,'mgCamp')||'':'')
+ put(session,'mgRef',ref);put(session,'mgCamp',camp)
  if(real){
  window.dataLayer=window.dataLayer||[]
  window.gtag=function(){dataLayer.push(arguments)}
@@ -57,7 +59,7 @@ function stop(){
  active=false
  window.clarity?.('consentv2',{ad_Storage:'denied',analytics_Storage:'denied'})
  window.gtag?.('consent','update',{analytics_storage:'denied'})
- for(const k of ['mgActive','mgSession','mgRef','mgCamp'])try{sessionStorage.removeItem(k)}catch{}
+ for(const k of ['mgActive','mgSession','mgRef','mgCamp'])try{session.removeItem(k)}catch{}
  document.cookie.split(';').map(v=>v.split('=')[0].trim()).filter(k=>/^(_ga|_clck|_clsk)/.test(k)).forEach(k=>{for(const d of ['',';domain=moolgil.com'])document.cookie=k+'=;max-age=0;path=/'+d})
 }
 const labels={app:'앱 다운로드',contact:'문의하기',search:'지역 검색',region:'지점 선택',saved:'즐겨찾기 목록',star:'즐겨찾기 변경',cal:'물때 달력',cam:'바다 CCTV',map:'낚시 지도',part:'바다갈라짐',warn:'기상특보',level:'조위 관측',refresh:'관측 갱신',share:'공유',today:'오늘',next:'다음 날',prev:'이전 날',pm:'이전 달',nm:'다음 달',gps:'내 주변',close:'창 닫기'}
@@ -67,7 +69,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.act==='consent'){box.hidden=false;return}
  if(b.dataset.consent){
  const accept=b.dataset.consent==='yes'
- put(localStorage,'mgAnalytics2',accept?'yes':'no');box.hidden=true
+ put(local,'mgAnalytics2',accept?'yes':'no');box.hidden=true
  if(accept)start();else if(active){stop();location.reload()}
  return
  }
@@ -90,7 +92,7 @@ setInterval(()=>{if(active&&!document.hidden)hit('pulse')},60000)
 document.addEventListener('visibilitychange',()=>{if(active){if(document.hidden)hit('leave');else elapsed()}})
 addEventListener('pagehide',()=>{if(!document.hidden)hit('leave')})
 addEventListener('storage',e=>{if(e.key==='mgAnalytics2'&&e.newValue==='no'&&active){stop();location.reload()}})
-const pref=get(localStorage,'mgAnalytics2')
+const pref=get(local,'mgAnalytics2')
 if(pref==='yes')start()
 else if(pref!=='no')box.hidden=false
 })()
