@@ -261,3 +261,86 @@ a.logo{display:inline-flex;flex:none;align-items:center;justify-content:center;l
  .peekTitle b{font-size:16px}
 }
 
+/* 해도 지점 선택 */
+.pickFromSearch{width:100%;margin-top:10px;padding:12px 14px;gap:8px;color:#0055ab;font-size:15px;font-weight:670;background:#e8f3ff;border-radius:10px}
+.pickFromSearch .i:last-child{margin-left:auto}
+#stationTotal{margin-left:10px;color:#0a537f}
+#stationFind{position:relative;z-index:1100;width:29%;min-width:0}
+#stationFind label{display:flex;align-items:center;padding:0 10px;gap:7px;border:1px solid #b6cbdc;border-radius:8px;color:#355470;background:#f8fbff}
+#stationFind label:focus-within{outline:2px solid #1260c7;outline-offset:1px}
+#stationQuery{width:100%;min-width:0;background:none;border:0;color:#0c2846;outline:none;font:500 15px P,sans-serif;padding:8px 0;height:38px}
+#stationResults{position:absolute;top:calc(100% + 6px);right:0;width:max(100%,300px);max-width:90vw;background:white;overflow:auto;overscroll-behavior:contain;border-radius:12px;border:1px solid #c9daea;box-shadow:0 5px 25px #05284636;max-height:min(40dvh,350px)}
+#stationResults button,.stationChoices button{width:100%;padding:11px 12px;gap:9px;border-bottom:1px solid #e4edf6;justify-content:space-between;white-space:normal;text-align:left;font-size:15px;min-height:44px;border-radius:0}
+#stationResults small{font-size:12px;color:#48637b;flex-shrink:0;font-weight:510}
+#stationResults p{padding:13px;color:#415974;margin:0}
+#stationResults button:is(:hover,:focus-visible),.stationChoices button:hover{background:#ebf4ff;color:#0057b4}
+#stationResults button:focus-visible{outline-offset:-3px}
+#map .stationIcon{background:transparent;border:none}
+#map .stationIcon button{position:relative;width:40px;height:40px;font:750 15px P,sans-serif;border-radius:50%}
+#map .stationCluster{background:#0459c6;color:#fff;border:2px solid #fff;box-shadow:0 1px 5px #001c4961,0 0 0 3px #007ff52b}
+#map .stationCluster.isHere{background:#033a80;border-color:#ffd8a4}
+#map .stationCluster:is(:hover,:focus-visible){background:#003571;box-shadow:0 0 0 4px #0369ee55}
+#map .stationSpot:before{content:'';width:14px;height:14px;background:#ffb222;border:2px solid #102a46;box-shadow:0 1px 4px #03162b60,0 0 0 2px white;border-radius:50%}
+#map .stationSpot.isHere:before,#map .stationSpot:is(:hover,:focus-visible):before{background:#ff572d;width:19px;height:19px}
+#map .stationSpot span{position:absolute;bottom:35px;padding:2px 6px;background:#fffffff2;border:1px solid #314f6e50;border-radius:6px;color:#092943;white-space:nowrap;font:720 13px/1.2 P,sans-serif;box-shadow:0 1px 5px #07345b24}
+#map .stationSpot:is(:hover,:focus-visible) span{color:white;background:#0c4169}
+.stationPop .leaflet-popup-content-wrapper{border-radius:15px;padding:0;overflow:hidden}
+.stationPop .leaflet-popup-content{margin:0;line-height:1.4;max-width:calc(100vw - 52px)}
+.selectingSite #map:has(.stationPop) .leaflet-control-zoom{visibility:hidden}
+#map .stationPop .leaflet-popup-close-button{width:36px;height:36px;line-height:36px;color:#183d5f;font-size:22px}
+.stationCard,.stationChoices{padding:14px;color:#132a42;max-height:min(50dvh,302px);overflow:auto;overscroll-behavior:contain}
+.stationCard h3{font-size:20px;letter-spacing:-.03em;line-height:1.2;margin:0 20px 2px 0}
+.stationCard small,.pickDay span{font-size:12px;color:#4e657a}
+.pickDay{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;font-size:14px}
+.pickTides{display:flex;gap:3px;justify-content:space-evenly;align-items:center;background:#f0f5fa;border-radius:9px;min-height:77px;font-size:13px;font-weight:640}
+.pickTides span{display:grid;text-align:center}
+.pickTides b{font-size:18px;letter-spacing:-.035em;color:#102942}
+.pickTides small{font-weight:550}
+.upTide{color:#c73935}.downTide{color:#0062bd}
+.pickWeather{font-size:12px;font-weight:560;line-height:1.5;padding:8px 0;color:#314f6c;min-height:34px}
+.pickActions{display:flex;gap:7px}
+#map .pickActions a{flex:1;background:#005ac7;color:white;text-align:center;padding:11px 2px;border-radius:8px;font-size:14px;font-weight:700}
+#map .pickActions a+a{color:#045992;background:#e7f3fd}
+#map .pickActions a:hover{text-decoration:underline}
+.stationChoices>b{display:block;padding:0 18px 8px 4px;font-size:16px}
+.stationChoices button{padding:10px 4px;word-break:keep-all}
+@media(min-width:801px) and (max-width:1070px){
+ .mapTools{gap:6px}.mapTools button{padding-inline:8px}
+ .mapTools .modeButtons .i{display:none}
+ #mapHome{max-width:115px}
+ #stationQuery{font-size:14px}
+ #camControls{max-width:31%}
+ #stationFind{flex:1;max-width:270px}
+}
+@media(max-width:800px){
+ .atlas .modeButtons{flex:1;justify-content:space-evenly}
+ .atlas .modeButtons button{flex:auto}
+ .atlas .modeButtons .i{display:none}
+ .atlas .mapMove{margin-left:auto;flex-shrink:0}
+ #stationFind{width:100%}
+ #stationQuery{font-size:16px;height:35px}
+ #stationResults{width:100%}
+ #stationTotal{margin-left:6px}
+ .selectingSite #legend{display:none}
+ .selectingSite .mapFoot>span{min-width:0}
+ .selectingSite .mapFoot{flex-wrap:nowrap}
+ .mapTools .modeButtons button{padding-inline:5px}
+}
+@media(max-width:510px){
+ .atlas .mapTools{column-gap:4px}
+ .atlas .mapTools .modeButtons button{font-size:13px;gap:0;padding:4px 2px}
+ .atlas .mapMove button{padding-inline:7px}
+ .atlas .mapMove{gap:3px}
+}
+@media(max-width:383px){
+ .atlas .mapTools .modeButtons button,.atlas .mapMove button:not(#mapHome){font-size:12px;letter-spacing:-.045em}
+ .atlas .modeButtons{gap:0;padding:2px}
+ .atlas .mapMove button{padding-inline:4px}
+ #mapHome{width:30px}
+ .pickTides b{font-size:16px}
+ .stationCard{padding:11px}
+ .pickWeather{font-size:11px}
+ .stationCard small{font-size:11px}
+}
+@media(max-width:965px) and (min-width:841px){.chartPeek .peekTitle>span{font-size:13px;gap:0}.chartPeek .peekTitle>span .i{display:none}.chartPeek .peekTitle b{max-width:calc(100% - 84px)}}
+

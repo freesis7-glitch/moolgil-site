@@ -18,11 +18,12 @@ function videoReady(){
 }
 async function marineMap(requested){
  const fromCamera=requested===true
- let mode=fromCamera?'camera':requested==='chart'?'chart':'fishing'
- openBox('atlas',fromCamera?'바다 CCTV 지도':mode==='chart'?'해도':'낚시 포인트 지도',`
+ let mode=fromCamera?'camera':requested==='stations'?'stations':requested==='chart'?'chart':'fishing',picker
+ openBox('atlas',mode==='stations'?'해도에서 지점 선택':fromCamera?'바다 CCTV 지도':mode==='chart'?'해도':'낚시 포인트 지도',`
   <div class="mapTools">
    <div class="modeButtons">
     <button data-act="chartMode" id="showChart">해도</button>
+    <button data-act="stationMode" id="showStations">${I('map-pin')}지점 선택</button>
     <button data-act="camMode" id="showCams">${I('video')}바다 CCTV</button>
     <button data-act="fishMode" id="showPorts">${I('fish')}낚시 지점</button>
    </div>
@@ -30,13 +31,19 @@ async function marineMap(requested){
     <button id="mapHome" aria-label="선택 지점으로 이동" title="선택 지점으로 이동" data-act="homeMap">${I('locate-fixed')}${E(p.alt||p.name)}</button>
     <button id="mapNation" data-act="national">전국</button>
    </div>
+   <div id="stationFind" hidden>
+    <label>${I('search')}<input type="search" id="stationQuery" data-clarity-mask="true" autocomplete="off" spellcheck="false" aria-label="해도 지점 검색" aria-expanded="false" aria-controls="stationResults" placeholder="지점 검색 · 자월도, ㅈㅇㄷ"></label>
+    <div id="stationResults" aria-label="지점 검색 결과" hidden></div>
+   </div>
    <div id="chartTools">바다를 누르면 좌표와 가까운 지점을 표시합니다.</div><div id="camControls"><select id="jumpCam" aria-label="카메라 선택"><option value="">카메라 불러오는 중</option></select></div>
    <div id="portControls"><label><input id="famous" type="checkbox"> 앱 추천 지점만</label><span id="mapCount"></span></div>
   </div>
-  <div id="map" aria-label="물길 해도1 · 전국 낚시 지점과 바다 CCTV"><div class="mapLoading">지도를 불러오고 있습니다.</div></div>
-  <div class="mapFoot"><span><b id="chartStatus">해도1</b>　<span id="legend"></span></span><a href="/sources/" target="_blank" rel="noopener">지도·영상 출처 ↗</a></div>`,true)
+  <div id="map" aria-label="물길 해도1 · 전국 물때 지점과 바다 CCTV"><div class="mapLoading">지도를 불러오고 있습니다.</div></div>
+  <div class="mapFoot"><span><b id="chartStatus">해도1</b><strong id="stationTotal" hidden></strong>　<span id="legend"></span></span><a href="/sources/" target="_blank" rel="noopener">지도·영상 출처 ↗</a></div>`,true)
  modal.classList.add('atlas')
  const host=$('#map')
+ const togglePicker=()=>{const on=mode==='stations';modal.classList.toggle('selectingSite',on);$('#stationFind').hidden=!on;$('#stationTotal').hidden=!on}
+ togglePicker()
  $('#camControls').hidden=!fromCamera;$('#portControls').hidden=mode!=='fishing';$('#chartTools').hidden=mode!=='chart'
  let alive=true,serial=0,hls,interval,deadline,video,map,active=-1,activePop,resize
  function stop(){
@@ -60,7 +67,9 @@ async function marineMap(requested){
  const siteName=i=>cams[i].name
  const list=$('#jumpCam')
  list.disabled=true
- map=L.map(host,{crs:koreanGrid(),maxBounds:[[30.5,121],[41,134.5]],maxBoundsViscosity:1,preferCanvas:true,minZoom:5,maxZoom:19,zoomControl:false,closePopupOnClick:false,fadeAnimation:false}).setView(latlng(p),mode==='chart'?13:11)
+ map=L.map(host,{crs:koreanGrid(),zoomSnap:.25,maxBounds:[[30.5,121],[41,134.5]],maxBoundsViscosity:1,preferCanvas:true,minZoom:5,maxZoom:19,zoomControl:false,closePopupOnClick:false,fadeAnimation:false})
+ if(mode==='stations')stationNation(map)
+ else map.setView(latlng(p),mode==='chart'?13:11)
  mountChart(map)
  map.attributionControl.setPrefix(false)
  L.control.zoom({position:'topleft'}).addTo(map)
@@ -83,7 +92,7 @@ async function marineMap(requested){
  function drawCams(){
   if(!alive)return
   units.clearLayers()
-  if(mode==='chart')return
+  if(mode==='chart'||mode==='stations')return
   const buckets=[]
   const entries=[...groups.values()].sort((a,b)=>Number(b.includes(active))-Number(a.includes(active)))
   for(const ids of entries){
@@ -108,20 +117,43 @@ async function marineMap(requested){
  }
  function controls(){
   const c=mode==='camera'
-  $('#dialogTitle').textContent=c?'바다 CCTV 지도':mode==='chart'?p.name+' 해도':'낚시 포인트 지도'
+  const selecting=mode==='stations'
+  togglePicker()
+  $('#showStations').setAttribute('aria-pressed',String(selecting))
+  $('#dialogTitle').textContent=selecting?'해도에서 지점 선택':c?'바다 CCTV 지도':mode==='chart'?p.name+' 해도':'낚시 포인트 지도'
   $('#showChart').setAttribute('aria-pressed',String(mode==='chart'))
   $('#chartTools').hidden=mode!=='chart'
   $('#showCams').setAttribute('aria-pressed',String(c));$('#showPorts').setAttribute('aria-pressed',String(mode==='fishing'))
   $('#camControls').hidden=!c;$('#portControls').hidden=mode!=='fishing'
+  if(selecting){
+   $('#legend').textContent='숫자는 확대 · 지점은 물때 보기'
+   return
+  }
   if(c&&!cams.length){
    $('#legend').textContent=camerasPending?'카메라 위치를 불러오는 중입니다.':'카메라 정보를 받지 못했습니다. 지도를 다시 열어 주세요.'
    return
   }
   $('#legend').innerHTML=mode==='chart'?'항해용으로 사용할 수 없습니다.':c?'<b class="dotFilm"></b>실시간 영상 '+(cams.length-photos)+'대　<b class="dotPhoto"></b>갱신 사진 '+photos+'대　<span>숫자를 누르면 확대됩니다.</span>':'주황은 선택 지점 · 카메라를 누르면 영상이 열립니다. 낚시 허용 여부와 출입 제한은 현장에서 확인하세요.'
  }
+ function stationMode(){
+  if(mode==='stations'){
+   if(map.hasLayer(here))map.removeLayer(here)
+   picker??=stationPicker(map)
+   picker.enable(true)
+  }else{
+   picker?.enable(false)
+   if(!map.hasLayer(here))here.addTo(map)
+  }
+ }
  function changeMode(newMode){
-  map.closePopup();mode=newMode;controls();ports();drawCams()
-  history.replaceState(history.state,'',location.pathname+location.search+(mode==='chart'?'#chart':mode==='camera'?'#cctv':'#fishing'))
+  if(mode===newMode)return
+  const previous=mode
+  map.closePopup();mode=newMode;controls()
+  map.invalidateSize({pan:false})
+  stationMode()
+  if(previous==='stations'&&mode==='chart'&&map.getZoom()<9)map.setView(latlng(p),13,{animate:false})
+  ports();drawCams()
+  history.replaceState(history.state,'',location.pathname+location.search+(mode==='camera'?'#cctv':'#'+mode))
  }
  function showCamera(i){
   if(!alive||!cams[i])return
@@ -186,11 +218,12 @@ async function marineMap(requested){
   }catch{fail()}
  }
  $('#showChart').onclick=()=>changeMode('chart')
+ $('#showStations').onclick=()=>changeMode('stations')
  $('#showCams').onclick=()=>changeMode('camera')
  $('#showPorts').onclick=()=>changeMode('fishing')
  $('#famous').onchange=ports
- $('#mapNation').onclick=()=>{map.closePopup();map.fitBounds(mode==='camera'&&cams.length?cams.map(latlng):[[32.1,124.45],[38.66,131.91]],{padding:[25,25]})}
- $('#mapHome').onclick=()=>{map.closePopup();map.setView(latlng(p),mode==='chart'?13:11)}
+ $('#mapNation').onclick=()=>{if(mode==='stations')return picker.nation();map.closePopup();map.fitBounds(mode==='camera'&&cams.length?cams.map(latlng):[[32.1,124.45],[38.66,131.91]],{padding:[25,25]})}
+ $('#mapHome').onclick=()=>{if(mode==='stations')return picker.home();map.closePopup();map.setView(latlng(p),mode==='chart'?13:11)}
  list.onchange=()=>{if(list.value!=='')showCamera(+list.value)}
  map.on('click',e=>{
   map.closePopup()
@@ -204,7 +237,7 @@ async function marineMap(requested){
   L.popup({maxWidth:240}).setLatLng(at).setContent('<div class="portPop"><b>'+at.lat.toFixed(5)+'° N · '+at.lng.toFixed(5)+'° E</b><p>가까운 지점 · '+E(closest.name)+' '+(meters/1000).toFixed(1)+'km</p><a data-act="region" href="'+nav(closest)+'">물때표 보기 →</a></div>').openOn(map)
  })
  map.on('zoomend',drawCams)
- controls();ports();drawCams()
+ controls();stationMode();ports();drawCams()
  if(mode==='fishing')here.openPopup()
  let w=host.clientWidth,h=host.clientHeight
  resize=new ResizeObserver(()=>{

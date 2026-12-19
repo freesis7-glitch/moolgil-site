@@ -11,9 +11,9 @@ const add=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
 const asMin=s=>+s.slice(0,2)*60+ +s.slice(3,5),nowMin=()=>asMin(clock().slice(11,16))
 const wd=d=>'일월화수목금토'[new Date(d).getUTCDay()],dateLabel=d=>+d.slice(5,7)+'월 '+ +d.slice(-2)+'일 ('+wd(d)+')'
 const slug=x=>'/tide/'+x.id.replace(/^bada_/,'')+'/',zone={west:'서해',south:'남해',east:'동해',jeju:'제주'}
-const cal=new KoreanLunarCalendar(),phase=d=>{
+const cal=new KoreanLunarCalendar(),phase=(d,place=p)=>{
  const [y,m,n]=d.split('-').map(Number);cal.setSolarDate(y,m,n)
- const l=cal.getLunarCalendar(),w=p.region==='west',a=(l.day-(w?25:9)+30)%15
+ const l=cal.getLunarCalendar(),w=place.region==='west',a=(l.day-(w?25:9)+30)%15
  return {name:w&&a===14?'무시':(w?a===13:a===14)?'조금':a+1+'물',lunar:'음력 '+l.month+'.'+l.day}
 }
 const modal=$('#modal'),catalog=fetch('/places.json').then(r=>r.json())
@@ -32,16 +32,16 @@ async function grab(url){
  if(!r.ok)throw Error('offline')
  return r.json()
 }
-function api(k,d=today(),fresh=false){
- const key=k+(['month','line','part'].includes(k)?d.slice(0,k==='month'?7:10):'')
+function api(k,d=today(),fresh=false,place=p){
+ const key=(place.id===p.id?'':place.id+':')+k+(['month','line','part'].includes(k)?d.slice(0,k==='month'?7:10):'')
  if(loading.has(key))return loading.get(key)
  if(!fresh&&cache[key]&&Date.now()-cache[key].at<({month:43200,line:43200,forecast:900,part:21600}[k]||180)*1000)return Promise.resolve(cache[key].value)
  const call=async()=>{
  let r
  if(k==='month'&&document.body.dataset.months?.split(',').includes(d.slice(0,7))){
- try{r=await grab('/tables/'+d.slice(0,7)+'/'+p.code+'.json')}catch{}
+ try{r=await grab('/tables/'+d.slice(0,7)+'/'+place.code+'.json')}catch{}
  }
- if(!r||!r.value)r=await grab(base+'/api/sea?k='+k+'&id='+p.id+'&d='+d)
+ if(!r||!r.value)r=await grab(base+'/api/sea?k='+k+'&id='+place.id+'&d='+d)
  if(!r?.value)throw Error('empty')
  cache[key]=r;return r.value
  }
@@ -193,15 +193,16 @@ function openBox(id,title,html,wide=false){
 function closeModal(){if(modal.open)modal.close()}
 modal.onclose=()=>{
  if(modal.open)return
- if(subPage==='atlas'&&['#cctv','#chart','#fishing'].includes(location.hash)){
+ if(subPage==='atlas'&&mapHashes.includes(location.hash)){
   if(history.state?.camera===true)history.back()
   else history.replaceState(history.state,'',location.pathname+location.search)
  }
  clean();clean=()=>{};subPage=''
 }
+const mapHashes=['#cctv','#chart','#fishing','#stations']
 function cameraLink(){
- if(['#cctv','#chart','#fishing'].includes(location.hash)){
-  if(p&&!modal.open)marineMap(location.hash==='#cctv'?true:location.hash==='#chart'?'chart':false).catch(()=>toast('해도를 열 수 없습니다. 다시 시도하세요.'))
+ if(mapHashes.includes(location.hash)){
+  if(p&&!modal.open)marineMap(location.hash==='#cctv'?true:location.hash.slice(1)).catch(()=>toast('해도를 열 수 없습니다. 다시 시도하세요.'))
  }else if(subPage==='atlas')closeModal()
 }
 addEventListener('hashchange',cameraLink)
@@ -214,7 +215,7 @@ function matches(x,q){
  return str.includes(q)||[...str].map(ch=>cho[Math.floor((ch.charCodeAt()-44032)/588)]||ch).join('').includes(q)
 }
 function search(savedOnly=false){
- openBox('search','전국 지점 찾기','<div class="find">'+I('search')+'<input id="q" data-clarity-mask="true" type="search" autocomplete="off" placeholder="지역명, 초성, 항구, 섬 검색" aria-label="지점 검색"><button data-act="gps" class="quiet">'+I('locate-fixed')+'내 주변</button></div><div class="filters"></div><div class="sub" id="n"></div><div id="results"></div>')
+ openBox('search','전국 지점 찾기','<div class="find">'+I('search')+'<input id="q" data-clarity-mask="true" type="search" autocomplete="off" placeholder="지역명, 초성, 항구, 섬 검색" aria-label="지점 검색"><button data-act="gps" class="quiet">'+I('locate-fixed')+'내 주변</button></div><button class="pickFromSearch" data-act="stations">'+I('map-pin')+'해도에서 지점 선택'+I('chevron-right')+'</button><div class="filters"></div><div class="sub" id="n"></div><div id="results"></div>')
  let filter=savedOnly?'saved':'all',order=null,limit=50
  function show(){
  const q=$('#q').value.trim().toLowerCase().replaceAll(' ','')
@@ -291,13 +292,13 @@ document.addEventListener('click',async e=>{
  case 'prev':case 'next':case 'today':selectDay(a==='today'?today():add(date,a==='prev'?-1:1),true);break
  case 'cal':calendar(date);break
  case 'pm':case 'nm':{const d=add(monthShown,a==='pm'?-1:32);if(validDate(d))calendar(d);else toast('지원 범위를 벗어났습니다.');break}
- case 'map':case 'chart':case 'cam':
+ case 'map':case 'chart':case 'stations':case 'cam':
   if(b.tagName==='A'){
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
    e.preventDefault()
   }
-  if(!modal.open)history.pushState({camera:true},'',a==='cam'?'#cctv':a==='chart'?'#chart':'#fishing')
-  await marineMap(a==='cam'?true:a==='chart'?'chart':false);break
+  if(!modal.open||subPage!=='atlas')history.pushState({camera:true},'',a==='cam'?'#cctv':a==='map'?'#fishing':'#'+a)
+  await marineMap(a==='cam'?true:a);break
  case 'warn':warnings();break
  case 'refresh':await refresh();break
  case 'level':levelBox();break
@@ -310,7 +311,7 @@ catalog.then(list=>{
  db=list;p=db.find(x=>x.id===document.body.dataset.loc)
  set('#near',nearest(db.filter(x=>x!==p)).slice(0,4).map(x=>'<a class="location" data-act="region" href="'+nav(x)+'"><b>'+E(x.name)+'</b><span class="sub">'+distance(x).toFixed(1)+'km</span>'+I('chevron-right')+'</a>').join(''))
  hero();selectDay(date);if(date!==today())fetchMonth(today()).then(hero);refresh(false)
- if(['#cctv','#chart','#fishing'].includes(location.hash))cameraLink()
+ if(mapHashes.includes(location.hash))cameraLink()
  new ResizeObserver(()=>graph()).observe($('#plot'))
  setInterval(()=>{if(document.hidden)return;if(viewed!==today()){if(date===viewed)selectDay(today());viewed=today();fetchMonth(viewed).then(hero)}hero();graph()},30000)
  setInterval(()=>{if(!document.hidden)refresh()},300000)

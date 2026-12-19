@@ -33,11 +33,20 @@ function chartPixel(p){
  return [(east-westEdge)/chartRes[13],(southEdge-north)/chartRes[13]]
 }
 function chartTile([x,y]){return {x:Math.floor(x/256),y:Math.floor(y/256),z:13}}
-function chartWindow([cx,cy],width,height){
+// Bounds are in the very same zoom-13 pixel space as the preview.
+function stationFrame(bounds,width,height){
+ const [l,t,r,b]=bounds
+ const ratio=Math.min((width-49)/(r-l),(height-74)/(b-t))
+ const zoom=Math.max(5,Math.min(13,13+Math.floor(Math.log2(Math.max(.001,ratio))*4)/4))
+ const z=Math.round(zoom),scale=chartRes[13]/chartRes[z]
+ const center=[(l+r)/2,(t+b)/2]
+ return {center,zoom,z,pixel:center.map(v=>v*scale),factor:2**(z-zoom)}
+}
+function chartWindow([cx,cy],width,height,z=13){
  const left=Math.round(cx-width/2),top=Math.round(cy-height/2),tiles=[]
  for(let y=Math.floor(top/256);y<Math.ceil((top+height)/256);y++){
   for(let x=Math.floor(left/256);x<Math.ceil((left+width)/256);x++){
-   tiles.push({x,y,z:13,dx:256*x-left,dy:256*y-top,d:Math.hypot(x*256+128-cx,y*256+128-cy)})
+   tiles.push({x,y,z,dx:256*x-left,dy:256*y-top,d:Math.hypot(x*256+128-cx,y*256+128-cy)})
   }
  }
  return tiles.sort((a,b)=>a.d-b.d)
@@ -85,7 +94,15 @@ function prepareChart(center){
  const previewKeys=new Set(preview.map(t=>chartUrl(t)))
  const background=limited||['#cctv','#fishing'].includes(location.hash)?[]:
   chartWindow(center,width,height).filter(t=>!previewKeys.has(chartUrl(t)))
- const jobs=[...preview,...background].slice(0,24)
+ // Warm both buttons within the original 24-tile budget. Never crawl the coastline.
+ const overview=[]
+ const bounds=document.currentScript?.dataset.nation
+ if(bounds&&background.length&&(!location.hash||location.hash==='#stations')){
+  const frame=stationFrame(bounds.split(',').map(Number),width,height)
+  overview.push(...chartWindow(frame.pixel,Math.round(width*frame.factor),Math.round(height*frame.factor),frame.z))
+ }
+ const jobs=[...preview,...(location.hash==='#stations'?[...overview,...background]:
+  [...background.slice(0,Math.max(0,16-preview.length)),...overview,...background.slice(Math.max(0,16-preview.length))])].slice(0,24)
  for(const t of jobs)warmKeys.add(chartUrl(t))
  let active=0,pending=preview.length,failed=false,basic=false,expires
  function paint(t,tile,ok){
