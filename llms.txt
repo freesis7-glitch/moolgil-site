@@ -2,6 +2,8 @@
 
 [전국 지점별 물때표](https://moolgil.com/places/)
 [바다날씨와 조위](https://moolgil.com/)
+[물길 소개](https://moolgil.com/about/)
+[자주 묻는 질문](https://moolgil.com/faq/)
 [자료와 사진 출처](https://moolgil.com/sources/)
 [개인정보처리방침](https://moolgil.com/privacy/)
 

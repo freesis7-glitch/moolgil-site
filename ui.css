@@ -190,3 +190,9 @@ a.logo{display:inline-flex;flex:none;align-items:center;justify-content:center;l
 .context p{font-size:15px;line-height:1.75;color:#425975;margin:.4em 0}
 .links.context a{display:inline;color:#005dba;font-weight:650}
 @media(max-width:800px){.mapFoot #legend>span{display:none}.mapFoot>span{min-width:193px}}
+
+.guidePhoto{width:100%;height:clamp(150px,30vw,285px);display:block;object-fit:cover;border-radius:10px}
+.guide .intro{font-size:19px;font-weight:580}
+.prose .guide h2{font-size:21px;line-height:1.5}
+.guide a{text-decoration:underline;text-underline-offset:3px}
+.prose .guide+p{border-top:1px solid #dde4ed;padding:18px 0}
