@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), set=(s,h)=>$(s).innerHTML=h
 const E=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const I=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>'
 document.querySelectorAll('i[i]').forEach(e=>e.outerHTML=I(e.getAttribute('i')))
-const base=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'':'https://moolgil-admin.pages.dev'
+const base='https://moolgil-admin.pages.dev'
 const storage={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}}
 const pad=n=>('0'+n).slice(-2), fmt=n=>pad(Math.floor(n/60))+':'+pad(Math.round(n%60))
 const clock=()=>new Date(Date.now()+32400000).toISOString(),today=()=>clock().slice(0,10)
@@ -96,7 +96,7 @@ function table(){
 function graph(){
  const box=$('#plot'),ev=points(date)
  if(!days[date]?.length){box.innerHTML='';return}
- const w=Math.max(box.clientWidth,270),h=w<480?204:222,L=34,R=w-14,B=h-28,T=29
+ const w=Math.max(box.clientWidth,258),h=w<480?212:230,L=36,R=w-18,B=h-28,T=29
  const curve=lines[date],at=m=>height(m,ev,curve)
  const arr=Array.from({length:289},(_,i)=>[i*5,at(i*5)]).filter(a=>a[1]!=null)
  if(!arr.length){box.innerHTML='';return}
@@ -110,7 +110,7 @@ function graph(){
  for(let i=0;i<=24;i+=w<430?6:3)svg+=`<text x="${X(i*60)}" y="${h-6}" text-anchor="middle">${pad(i)}시</text>`
  svg+=`<path d="M${path} L${X(arr.at(-1)[0])},${B} L${X(arr[0][0])},${B}Z" fill="url(#seaFill)"/><path d="M${path}" fill="none" stroke="#087afa" stroke-width="2.8" stroke-linejoin="round"/>`
  for(const {t,h,hi} of ev.filter(e=>e.t>=0&&e.t<1440)){
- const color=hi?'#f46152':'#116fff'
+ const color=hi?'#cb392b':'#005ed2'
  svg+=`<circle cx="${X(t)}" cy="${Y(at(t)??h)}" r="5.2" fill="${color}" stroke="white" stroke-width="2"/><text x="${Math.max(L+14,Math.min(X(t),R-16))}" y="${Y(at(t)??h)-11}" text-anchor="middle" style="fill:${color};font-weight:700">${h}</text>`
  }
  const m=hover??(date===today()?nowMin():null)
@@ -160,7 +160,7 @@ function weather(){
  const hours=forecast.filter(r=>r[0].slice(0,10)===date&&(date!==today()||r[0].slice(0,13)>=hr))
  const tr=(label,fn)=>'<tr><th>'+label+'</th>'+hours.map(r=>'<td>'+fn(r)+'</td>').join('')+'</tr>'
  set('#forecast',hours.length?'<table><tbody>'+tr('시간',r=>r[0].slice(11,13)+'시')+tr('날씨',r=>{const [i,t]=wx(r[8],+r[0].slice(11,13)<7||+r[0].slice(11,13)>17);return '<span title="'+t+'">'+I(i)+'</span>'})+tr('기온',r=>val(r[1],'°'))+tr('강수',r=>val(r[4],'%'))+tr('풍속',r=>val(r[2],'m/s'))+tr('풍향',r=>E(r[3])||'—')+tr('파고',r=>val(r[5],'m',2))+tr('주기',r=>val(r[6],'초'))+tr('수온',r=>val(r[7],'°'))+'</tbody></table>':'<p class="empty">'+(forecast.length?'선택일은 현재 예보 제공 범위 밖입니다.':'예보 자료를 기다리고 있습니다.')+'</p>')
- $('#model').textContent=hours.length?'물길 앱 예보 · '+[...new Set(hours.map(r=>r[10]==='open_meteo'?'Open-Meteo':r[10]==='kma_short'?'기상청 단기예보':r[10]==='kma_mid'?'기상청 중기예보':'해상 예보'))].join(' / ')+' · 오른쪽으로 넘겨 보세요.':''
+ $('#model').textContent=hours.length?'제공 자료 · '+[...new Set(hours.map(r=>r[10]==='open_meteo'?'Open-Meteo':r[10]==='kma_short'?'기상청 단기예보':r[10]==='kma_mid'?'기상청 중기예보':'해상 예보'))].join(' / ')+' · 좌우로 넘겨 보세요.':''
  const line=(n,v,t)=>'<div class="measure"><div>'+E(n)+'<strong>'+v+'</strong></div><span>'+E(t)+'</span></div>'
  set('#obs',(st&&distance(st)<90?line(st.name+' 조위',val(st.cm,'cm'),tm(st.tm)+' 관측 · '+distance(st).toFixed(1)+'km'+(late(st.tm)?' · 갱신 지연':'')):'')+(b?line(b.name+' 부이 파고',val(b.wave,'m',2),tm(b.tm)+' 관측 · '+b.dist_km+'km'+(recent(b.tm)?'':' · 지난 관측')):'')+(temp?line(temp.station_name+' 표층수온',val(temp.surface_temp_c,'°C'),tm(temp.updated_at)+' 관측 · '+temp.distance_km+'km'+(recent(temp.updated_at)?'':' · 지난 관측')):'')||'<p class="empty">근처 관측값이 없습니다.</p>')
 }
@@ -247,11 +247,11 @@ async function calendar(d){
 }
 function script(url){return new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=reject;document.head.append(s)})}
 async function mapBox(){
- openBox('map','낚시 포인트 지도','<div class="row"><label><input id="famous" type="checkbox"> 앱 추천 지점만</label><span class="sub" id="mapCount"></span></div><div id="map"></div><p class="caption">점을 눌러 지점 정보와 물때표를 보세요. 지도는 위치 참고용이며 낚시 허용 여부와 출입 제한은 현장에서 확인하세요.</p>',true)
+ openBox('map','낚시 포인트 지도','<div class="row"><label><input id="famous" type="checkbox"> 앱 추천 지점만</label><span class="sub" id="mapCount"></span></div><div id="map"></div><p class="caption">점을 눌러 지점 정보와 물때표를 보세요. 지도에서 보이는 지점은 물길 앱에 등록된 위치입니다. 낚시 허용 여부와 출입 제한은 현장에서 확인하세요.</p>',true)
  if(!window.L){const css=document.createElement('link');css.rel='stylesheet';css.href='/leaflet.css';document.head.append(css);await script('/leaflet.js')}
  if(!$('#map'))return
  const map=L.map('map',{preferCanvas:true,minZoom:6,maxZoom:18}).setView([p.lat,p.lng],10)
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map)
  const group=L.layerGroup().addTo(map)
  function pins(){
  group.clearLayers()
@@ -307,7 +307,7 @@ async function part(d){
  set('#partList',list.map(x=>'<div class="pass"><b>'+E(x.name)+'</b><span>'+E(x.period||'자료 없음').replaceAll('\n','<br>')+'</span></div>').join('')||'이 날짜는 국립해양조사원 원문에서 확인하세요.')
 }
 function warnings(){
- openBox('warn','기상특보 · 태풍','<div class="tools"><a class="mini" href="https://www.weather.go.kr/w/weather/warning/status.do" target="_blank" rel="noopener">특보 원문 ↗</a><a class="mini" href="https://www.weather.go.kr/w/typhoon/ko/weather/typhoon_02.jsp" target="_blank" rel="noopener">태풍 경로 · 통보문 ↗</a></div><p class="safety">'+(warn?.ty!=null&&warn?.td!=null?'기상청 발표 목록 · 태풍 '+warn.ty+'건 / 열대저압부 '+warn.td+'건':'태풍 현황은 기상청 통보문을 확인하세요.')+'</p><p class="sub">'+E(warn?.at||'')+' 발표 기준 · 전국</p>'+(warn?.items?.map(s=>'<article><h3>'+E(s.split(':')[0])+'</h3>'+E(s.split(':').slice(1).join(':')||s)+'</article>').join('')||'특보 수신 정보가 부족합니다. 기상청 원문을 확인하세요.'))
+ openBox('warn','기상특보 · 태풍','<div class="tools"><a class="mini" href="https://www.weather.go.kr/w/special-report/overall.do" target="_blank" rel="noopener">특보 원문 ↗</a><a class="mini" href="https://www.weather.go.kr/w/typhoon/ko/weather/typhoon_02.jsp" target="_blank" rel="noopener">태풍 경로 · 통보문 ↗</a><a class="quiet" href="https://www.weather.go.kr/kma/guide/copyright.jsp" target="_blank" rel="noopener">기상청 저작권 정책</a></div><p class="safety">'+(warn?.ty!=null&&warn?.td!=null?'기상청 발표 목록 · 태풍 '+warn.ty+'건 / 열대저압부 '+warn.td+'건':'태풍 현황은 기상청 통보문을 확인하세요.')+'</p><p class="sub">'+E(warn?.at||'')+' 발표 기준 · 전국</p>'+(warn?.items?.map(s=>'<article><h3>'+E(s.split(':')[0])+'</h3>'+E(s.split(':').slice(1).join(':')||s)+'</article>').join('')||'특보 수신 정보가 부족합니다. 기상청 원문을 확인하세요.'))
 }
 function levelBox(){
  openBox('level','전국 조위 관측','<a class="quiet" target="_blank" rel="noopener" href="https://www.khoa.go.kr/hightide/">국립해양조사원 실시간 고조정보 ↗</a><p>관측소별 마지막 수신값 · 가까운 순</p>'+(nearest(levels).map(x=>'<div class="pass"><b>'+E(x.name)+'</b><span>'+E(tm(x.tm))+' · '+E(x.cm)+' cm'+(late(x.tm)?' · 갱신 지연':'')+'</span></div>').join('')||'조회된 관측값이 없습니다.'))
