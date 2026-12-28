@@ -1,10 +1,15 @@
-# 물길
+# 물길 공식 홈페이지
 
-[전국 지점별 물때표](https://moolgil.com/places/)
-[바다날씨와 조위](https://moolgil.com/)
-[물길 소개](https://moolgil.com/about/)
-[자주 묻는 질문](https://moolgil.com/faq/)
-[자료와 사진 출처](https://moolgil.com/sources/)
-[개인정보처리방침](https://moolgil.com/privacy/)
+> 물길에서 전국 1,607곳의 물때표와 만조·간조 시간, 바다날씨를 확인하세요. 해도에서 수온과 바다 CCTV도 볼 수 있습니다.
+
+## 물길 안내
+
+- [전국 지점별 물때표](https://moolgil.com/places/)
+- [물때 보는 법과 사리·조금·7물의 뜻](https://moolgil.com/fishing/multtae-basics/)
+- [바다날씨와 조위](https://moolgil.com/)
+- [물길 소개](https://moolgil.com/about/)
+- [자주 묻는 질문](https://moolgil.com/faq/)
+- [자료와 사진 출처](https://moolgil.com/sources/)
+- [개인정보처리방침](https://moolgil.com/privacy/)
 
 조석 예보 시각은 한국 표준시이며 높이는 cm 단위입니다. 지점별 기준항과 관측 시각을 확인하세요. 해도는 항해용이 아닙니다.
