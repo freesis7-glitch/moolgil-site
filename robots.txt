@@ -1,18 +1,19 @@
 User-agent: *
 Allow: /
 
-# AI 검색·요약 수집기 허용(GEO)
-User-agent: GPTBot
-Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: PerplexityBot
-Allow: /
+User-agent: Googlebot
+User-agent: Googlebot-Image
 User-agent: Google-Extended
-Allow: /
 User-agent: Yeti
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
 Allow: /
 
 Sitemap: https://moolgil.com/sitemap.xml

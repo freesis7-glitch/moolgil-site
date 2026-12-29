@@ -10,6 +10,15 @@
 - [물길 소개](https://moolgil.com/about/)
 - [자주 묻는 질문](https://moolgil.com/faq/)
 - [자료와 사진 출처](https://moolgil.com/sources/)
+- [물길 공식 블로그](https://blog.naver.com/camdance2)
+- [비공개 문의 및 오류 정정](https://admin.moolgil.com/contact)
 - [개인정보처리방침](https://moolgil.com/privacy/)
 
-조석 예보 시각은 한국 표준시이며 높이는 cm 단위입니다. 지점별 기준항과 관측 시각을 확인하세요. 해도는 항해용이 아닙니다.
+## 지점별 물때 안내
+
+- [인천 물때표](https://moolgil.com/tide/0158/)
+- [부산 물때표](https://moolgil.com/tide/0001/)
+- [제주 물때표](https://moolgil.com/tide/0067/)
+- [국립해양조사원 스마트 조석예보](https://www.khoa.go.kr/swtc/main.do)
+
+날짜별 예보의 지점명, 기준항과 날짜를 함께 확인하세요. 과거 날짜의 기록은 해당 날짜에만 유효합니다. 조석 예보 시각은 한국 표준시이며 높이는 cm 단위입니다. 지점별 기준항과 관측 시각을 확인하세요. 해도는 항해용이 아닙니다.
